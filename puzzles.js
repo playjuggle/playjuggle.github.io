@@ -61,10 +61,30 @@
 
 const PUZZLE_PUBLISHING_RANGE = {
   "start": "2026-10-02",
-  "end": "2026-11-24"
+  "end": "2026-12-14"
 };
 
 const PUZZLE_ENTRIES = [
+  { "date": "2026-12-14", "theme": "Laying Down a Track", "row": "STER*EO*, MIXING, R*E*TAKE, D*UBBED, BAC*KUP, RECORD" },
+  { "date": "2026-12-13", "theme": "Cornered on the Chessboard", "row": "GAMBIT*, PINNED*, F*ORKED, THRE*A*T, RE*SIGN, DEFEAT" },
+  { "date": "2026-12-12", "theme": "Inside an Ear of Corn", "row": "HUSK*E*D, SILKEN*, GOL*DEN, STAR*CH, POPPE*D, KERNEL" },
+  { "date": "2026-12-11", "theme": "A Question with a Twist", "row": "CL*EVE*R, TR*ICKY, ASKI*NG, SOLVED*, HID*DEN, RIDDLE" },
+  { "date": "2026-12-10", "theme": "A Close-Fitting Necklace", "row": "VELVE*T, BEADED, BUC*K*LE, TH*R*O*AT, FASTEN, CHOKER" },
+  { "date": "2026-12-09", "theme": "Dessert in a Glass Bowl", "row": "SPONGE*, F*RUI*T*Y, SHER*RY, DOL*LOP, CHERRY, TRIFLE" },
+  { "date": "2026-12-08", "theme": "Bringing the Herd Home", "row": "L*ARIA*T, HER*DED, DR*IVEN, FENC*ED, CLO*SED, CORRAL" },
+  { "date": "2026-12-07", "theme": "A Portrait Sitting", "row": "POSI*NG, S*EAT*ED, FIGUR*E, ST*ROKE, FRA*MED, ARTIST" },
+  { "date": "2026-12-06", "theme": "Man Overboard", "row": "MAYDAY, THR*OWN, S*OAKE*D, C*AU*GHT, HAULE*D, RESCUE" },
+  { "date": "2026-12-05", "theme": "Beside the Yule Log", "row": "TINSE*L, WREATH*, MA*NT*EL, H*EATED, CINDER*, HEARTH" },
+  { "date": "2026-12-04", "theme": "Beyond the Arctic Treeline", "row": "MU*SKOX, LICHEN*, A*RCT*IC, FRIGID*, BAR*REN, TUNDRA" },
+  { "date": "2026-12-03", "theme": "Along the Fault Line", "row": "R*UM*BLE, SHAKE*N, MO*T*ION, STR*AIN, QUAKED, TREMOR" },
+  { "date": "2026-12-02", "theme": "Caught in a Downpour", "row": "CL*OUDY, RAINE*D*, POU*RED, SODDE*N, G*UTTER, DELUGE" },
+  { "date": "2026-12-01", "theme": "Running a Program", "row": "SO*U*RCE, SYNT*AX, T*YP*ING, RETU*RN, BINARY, OUTPUT" },
+  { "date": "2026-11-30", "theme": "A Substitution Code", "row": "SE*CR*ET, SYMBOL, ENC*ODE, P*AI*RED, SWITCH*, CIPHER" },
+  { "date": "2026-11-29", "theme": "At the Shipping Counter", "row": "MA*IL*ER, STR*ING, P*ADDED, PAC*KED, WE*IGHT, PARCEL" },
+  { "date": "2026-11-28", "theme": "Learning by Heart", "row": "RE*CITE, REPLAY*, COM*M*IT, R*ETAIN, FO*RGET, MEMORY" },
+  { "date": "2026-11-27", "theme": "Drawing a Bow", "row": "A*RCHER, QUIVE*R, AIMING*, ST*R*UNG, CENT*ER, TARGET" },
+  { "date": "2026-11-26", "theme": "A Dancer on Pointe", "row": "POINT*E*, A*RCHED, GL*IDED, L*IFTED, RIB*BON, BALLET" },
+  { "date": "2026-11-25", "theme": "Singing the Same Note", "row": "CHO*RUS*, TU*NING, I*NHALE, LISTEN*, TIMIN*G, UNISON" },
   { "date": "2026-11-24", "theme": "On the Dirt Diamond", "row": "RUN*N*ER, SIN*G*LE, TRI*PLE, STRI*KE, UMPIRE, INNING" },
   { "date": "2026-11-23", "theme": "Through Passport Control", "row": "AR*RIVE, D*EPART, QUEUE*D, AB*RO*AD, PER*MIT, BORDER" },
   { "date": "2026-11-22", "theme": "Counting the Till", "row": "NICKE*L, C*OPPER, DOLLA*R, TEN*DER, CH*ARG*E, CHANGE" },

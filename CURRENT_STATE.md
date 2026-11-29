@@ -1,5 +1,9 @@
 # Juggle Current State
 
+## Daily puzzle recovery · November 29, 2026
+
+The November 5–24 batch passed the independent publication gate. The November 25–December 14 batch passed local validation with 74 contiguous schedule entries, zero errors and warnings, and all 102 tests passing. The two QC records describe the word choices. The standing gate owns publication. The player worktree contains the separate proposed app changes.
+
 ## Current content schedule (2026-10-03)
 
 Supervisor state confirms the prior ten-puzzle batch was published by the OpenClaw gate through November 1 (commit 5465c0e). This run began with a clean working tree and no unfinished batch. The explicit MODE: GENERATE request for exactly three puzzles overrides the usual about-seven-day refill threshold for this run.
