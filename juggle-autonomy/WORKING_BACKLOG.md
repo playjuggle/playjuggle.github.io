@@ -1,15 +1,7 @@
 # Juggle working backlog
 
-This is a dynamic candidate queue, not a FIFO roadmap or active implementation work order. `HANDOFF.md` alone is the active work order.
+The live site has unique puzzles through December 14, 2026. The next automatic refill is due around December 7. The local player-experience handoff covers first play, automatic checking, final-letter integrity, keyboard navigation, results, and dated sharing.
 
-## Current evidence-derived candidates
-
-- Verify the newly authored 2026-10-02..2026-10-22 schedule against real browser date behavior before launch; 21 new puzzles are assigned to current dates.
-- Create and editorially review new content to cover 2026-10-23 onward. The existing 120-puzzle candidate is a source pool only; prior review found 29 theme/payoff concerns and incomplete lexical review, so only independently reviewed, quality-rubric-compliant puzzles should be scheduled. The retired 25-puzzle archive must never be scheduled again or used as an answer source.
-- Rebuild and verify save compatibility before launch, and preserve existing player data safeguards before any later content changes that could affect actual players.
-- Improve routine local puzzle authoring, validation, preview, scheduling, and publishing only where it reduces a demonstrated operational risk.
-- Reassess mobile/touch/keyboard/accessibility and responsive polish with real browser/device evidence at an appropriate review boundary.
-
-## Backlog hygiene
-
-After meaningful new player or operational evidence, compare current work with `PRODUCT_DIRECTION.md` and revise these candidates. Do not preserve an item because effort was already invested in it.
+1. After the player release, verify rapid tap, rotation, toolbar collapse and resume on physical iPhone Safari and Android Chrome. Use a small and a tall phone.
+2. Observe first-time players across one fresh week. Track first word, final, voluntary return and friend referrals. Ask which final felt satisfying.
+3. Reassess editorial choices from player feedback. Review every future answer for plurality and every final for a clear connection and a spoiler-free theme.

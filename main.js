@@ -36,7 +36,7 @@ const ACHIEVEMENTS = [
   { id: 'flawless',   label: 'Flawless',   icon: '★',   color1: '#F47B55', color2: '#E06040', desc: 'No wrong guesses',  hidden: true, repeatable: true  },
   { id: 'lightning',  label: 'Lightning',  icon: '⚡',  color1: '#A08FD4', color2: '#8070B8', desc: 'Under 90 seconds',  hidden: true, repeatable: true  },
   { id: 'unbroken',   label: 'Unbroken',   icon: '📅',  color1: '#F4A0BC', color2: '#E080A0', desc: '5-day streak',      hidden: true                   },
-  { id: 'wordsmith',  label: 'Wordsmith',  icon: '✏️',  color1: '#A8C8B8', color2: '#80A898', desc: '2 bonus words',     hidden: true, repeatable: true  },
+  { id: 'wordsmith',  label: 'Wordsmith',  icon: '✏️',  color1: '#A8C8B8', color2: '#80A898', desc: 'Find two other valid words',     hidden: true, repeatable: true  },
   { id: 'hardboiled', label: 'Hardboiled', icon: '🥚',  color1: '#F7B090', color2: '#E0805A', desc: 'Hard mode finish',  hidden: true, repeatable: true  },
   { id: 'nightowl',   label: 'Night Owl',  icon: '🌙',  color1: '#7090C0', color2: '#506490', desc: 'After midnight',    hidden: true, repeatable: true  },
   { id: 'earlybird',  label: 'Early Bird', icon: '🌅',  color1: '#F0C060', color2: '#C89830', desc: 'Before 8am',        hidden: true, repeatable: true  },
@@ -58,10 +58,18 @@ function realTodayKey() {
 }
 
 // Active puzzle date — respects ?date=YYYY-MM-DD for previewing future puzzles.
-function todayKey() {
+function requestedDateKey() {
   const p = new URLSearchParams(window.location.search).get('date');
   if (p && /^\d{4}-\d{2}-\d{2}$/.test(p)) return p;
   return realTodayKey();
+}
+
+function todayKey() {
+  return S.puzzleDate || requestedDateKey();
+}
+
+function isArchive() {
+  return todayKey() !== requestedDateKey() || todayKey() < realTodayKey();
 }
 
 // Human-readable display of the active puzzle date (local calendar).
@@ -166,9 +174,14 @@ const Timer = {
   _render() {
     const el = document.getElementById('timer-display');
     if (!el) return;
-    el.textContent       = this.hidden ? '—:—' : this.format();
-    el.style.opacity     = this.hidden ? '0.4' : '';
-    el.dataset.tooltip   = this.hidden ? 'Show timer' : 'Hide timer';
+    const time = this.hidden ? '—:—' : this.format();
+    if (el.textContent !== time) el.textContent = time;
+    const action = this.hidden ? 'Show timer' : 'Hide timer';
+    if (el.dataset.tooltip !== action) {
+      el.style.opacity = this.hidden ? '0.4' : '';
+      el.dataset.tooltip = action;
+      el.setAttribute('aria-label', action);
+    }
   },
 };
 
@@ -183,6 +196,12 @@ const HOW_ANIMATION = {
 
   start() {
     this.clear();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('.how-example-slots .how-slot').forEach((slot, i) => {
+        slot.textContent = 'PURPLE'[i];
+      });
+      return;
+    }
     this._running = true;
     this._timers.push(setTimeout(() => this._cycle(), 5000));
   },
@@ -228,6 +247,7 @@ const HOW_ANIMATION = {
 
 const S = {
   puzzle:          null,
+  puzzleDate:      null,
   words:           [],
   final:           null,
   activeWord:      0,
@@ -325,7 +345,15 @@ function saveState() {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(puzzleStorageKey());
+    let raw = localStorage.getItem(puzzleStorageKey());
+    let importedArchive = false;
+    if (!raw && todayKey() !== requestedDateKey() && !new URLSearchParams(window.location.search).has('reset')) {
+      const previous = localStorage.getItem('juggle_puzzle_' + requestedDateKey());
+      if (previous && JSON.parse(previous).puzzleFingerprint === computePuzzleFingerprint(S.puzzle)) {
+        raw = previous;
+        importedArchive = true;
+      }
+    }
     if (!raw) return false;
     const d = JSON.parse(raw);
 
@@ -356,7 +384,8 @@ function loadState() {
     S.gameStarted        = d.gameStarted        ?? false;
     Timer.elapsed        = d.timerMs      ?? 0;
 
-    if (!d.puzzleFingerprint) saveState();
+    const repaired = repairSavedBonusLetters();
+    if (repaired || importedArchive || !d.puzzleFingerprint) saveState();
 
     return true;
   } catch (e) {
@@ -470,7 +499,7 @@ function checkAndUnlockAchievements() {
   const completions       = incrementCompletions();
   const streak            = getStreak();
   const hours             = new Date().getHours();
-  const today             = realTodayKey();
+  const today             = todayKey();
   const counts            = loadAchCounts();
 
   const check = (id, condition) => {
@@ -502,29 +531,30 @@ function checkAndUnlockAchievements() {
 
 // ─── Bootstrap ────────────────────────────────────────────────────────────────
 
-function getActivePuzzle() {
-  const today = todayKey();
-  if (PUZZLES[today]) return PUZZLES[today];
+function getActivePuzzleDate() {
+  const today = requestedDateKey();
+  if (PUZZLES[today]) return today;
   // Fall back to most recent puzzle on or before today — never a future puzzle.
   const past = Object.keys(PUZZLES).filter(d => d <= today).sort();
-  if (past.length > 0) return PUZZLES[past.at(-1)];
+  if (past.length > 0) return past.at(-1);
   return null;
 }
 
 function getShareUrl() {
-  if (PUBLIC_GAME_URL) return PUBLIC_GAME_URL;
+  if (PUBLIC_GAME_URL) return PUBLIC_GAME_URL + '/?date=' + todayKey();
   if (window.location.protocol === 'file:') return '';
-  return window.location.origin + window.location.pathname;
+  return window.location.origin + window.location.pathname + '?date=' + todayKey();
 }
 
 function init() {
   validatePuzzles();
+  S.puzzleDate = getActivePuzzleDate();
 
   if (new URLSearchParams(window.location.search).has('reset')) {
-    try { localStorage.removeItem(puzzleStorageKey()); } catch (_) {}
+    try { localStorage.removeItem('juggle_puzzle_' + requestedDateKey()); } catch (_) {}
   }
 
-  S.puzzle = getActivePuzzle();
+  S.puzzle = PUZZLES[S.puzzleDate] || null;
 
   if (!S.puzzle) {
     document.body.innerHTML = `
@@ -563,7 +593,7 @@ function init() {
   S.hardMode   = settings.hardMode === true;
 
   document.getElementById('theme-label').textContent = S.puzzle.theme;
-  document.getElementById('date-label').textContent  = todayDisplayDate();
+  document.getElementById('date-label').textContent = (isArchive() ? 'Archive · ' : '') + todayDisplayDate();
 
   buildBoard();
   recordVisit();       // must happen before updateStreakBadge so today counts
@@ -580,6 +610,9 @@ function init() {
       showAlreadySolvedScreen();
     } else {
       Timer.resumeFrom(Timer.elapsed);
+      // An older save can have landed between the last keystroke and its delayed check.
+      const active = S.activeWord === 5 ? S.final : S.words[S.activeWord];
+      if (!active.solved && active.guess.join('') === active.answer) handleSubmit();
     }
   } else {
     showPregame(hasSave);
@@ -594,6 +627,9 @@ function showPregame(hasSave) {
   document.getElementById('pregame').classList.remove('hidden');
   document.getElementById('theme-title').textContent = S.puzzle.theme;
   document.getElementById('pregame-date').textContent = todayDisplayDate();
+  document.getElementById('theme-eyebrow').textContent = isArchive() ? 'From the archive' : todayKey() === realTodayKey() ? "Today's theme" : "Scheduled puzzle";
+  document.getElementById('ready-btn').textContent = todayKey() === realTodayKey() ? "Play today's puzzle" : 'Play this puzzle';
+  document.getElementById('app').inert = true;
 
   if (S.puzzleWasReset && !document.getElementById('reset-notice')) {
     const notice = document.createElement('div');
@@ -608,11 +644,6 @@ function showPregame(hasSave) {
   check.checked    = S.hardMode;
   const timerCheck = document.getElementById('timer-hide-check');
   timerCheck.checked = Timer.hidden;
-
-  try {
-    const visits = JSON.parse(localStorage.getItem('juggle_visits') || '[]');
-    if (visits.length <= 3) setTimeout(() => openHowModal(), 300);
-  } catch {}
 
   document.getElementById('ready-btn').addEventListener('click', onReady);
   document.getElementById('how-btn-pre').addEventListener('click', () => openHowModal());
@@ -630,6 +661,7 @@ function showPregame(hasSave) {
 
 function hidePregame() {
   document.getElementById('pregame').classList.add('hidden');
+  document.getElementById('app').inert = false;
 }
 
 function onReady() {
@@ -640,6 +672,7 @@ function onReady() {
   hidePregame();
   applyHardMode();
   setActive(0);
+  document.getElementById('board').focus();
   Timer.start();
   saveState();
   trackEvent('start');
@@ -648,8 +681,9 @@ function onReady() {
 // ─── Already-solved screen ───────────────────────────────────────────────────
 
 function showAlreadySolvedScreen() {
-  const overlay = document.createElement('div');
+  const overlay = document.createElement('dialog');
   overlay.id = 'already-solved';
+  overlay.setAttribute('aria-label', 'Puzzle solved');
   overlay.style.cssText = 'position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:200;';
 
   const colors   = getDailyColors();
@@ -660,7 +694,7 @@ function showAlreadySolvedScreen() {
   overlay.innerHTML = `
     <div style="text-align:center;padding:40px 24px;max-width:360px;width:100%;">
       <div style="font-size:2.4rem;font-weight:800;letter-spacing:0.16em;display:inline-flex;align-items:center;margin-bottom:28px;">${logoHTML}</div>
-      <p style="font-size:1.05rem;font-weight:700;color:var(--black);margin-bottom:6px;">Today's puzzle has been solved.</p>
+      <p style="font-size:1.05rem;font-weight:700;color:var(--black);margin-bottom:6px;">This puzzle has been solved.</p>
       <p style="font-size:0.85rem;color:var(--grey-dk);margin-bottom:32px;">Check back tomorrow!</p>
       <button id="as-results-btn" style="display:block;width:100%;padding:14px;background:var(--accent);color:var(--black);font-family:inherit;font-size:0.95rem;font-weight:800;letter-spacing:0.18em;border:none;border-radius:4px;cursor:pointer;margin-bottom:12px;">See Results</button>
       <button id="as-dismiss-btn" style="background:none;border:none;font-family:inherit;font-size:0.78rem;color:var(--grey-dk);text-decoration:underline;cursor:pointer;">View Puzzle</button>
@@ -668,6 +702,8 @@ function showAlreadySolvedScreen() {
   `;
   document.body.appendChild(overlay);
 
+  overlay.showModal();
+  overlay.addEventListener('cancel', () => overlay.remove());
   overlay.querySelector('#as-results-btn').addEventListener('click', () => {
     overlay.remove();
     showCompletion();
@@ -709,6 +745,7 @@ function makePrimaryRow(idx) {
   const row = document.createElement('div');
   row.className = 'word-row';
   row.id = `row-${idx}`;
+  row.dataset.wordLabel = 'Word ' + (idx + 1) + ' of 5';
 
   const prompt = document.createElement('div');
   prompt.className = 'prompt';
@@ -718,7 +755,7 @@ function makePrimaryRow(idx) {
   slots.className = 'slots';
   slots.id = `slots-${idx}`;
   for (let p = 0; p < 6; p++) {
-    const slot = document.createElement('div');
+    const slot = document.createElement('button');
     slot.className = 'slot' + (w.bonusIndices.includes(p) ? ' circled' : '');
     slot.dataset.word = idx;
     slot.dataset.pos  = p;
@@ -743,12 +780,16 @@ function makeFinalRow() {
   prompt.className = 'prompt';
   prompt.id = 'final-prompt';
   prompt.innerHTML = finalPromptHTML(Array(6).fill(null));
+  const progress = document.createElement('div');
+  progress.id = 'final-progress';
+  progress.textContent = 'Final word · 0 of 6 letters';
+  row.appendChild(progress);
 
   const slots = document.createElement('div');
   slots.className = 'slots';
   slots.id = 'slots-5';
   for (let p = 0; p < 6; p++) {
-    const slot = document.createElement('div');
+    const slot = document.createElement('button');
     slot.className = 'slot locked';
     slot.dataset.word = 5;
     slot.dataset.pos  = p;
@@ -804,18 +845,20 @@ function restoreBoard() {
 // ─── Final word prompt ────────────────────────────────────────────────────────
 // Uses spans so unrevealed ? can be styled differently from revealed letters.
 
-function finalPromptHTML(bonusLetters) {
+function finalPromptHTML(bonusLetters, newSlots = []) {
   return bonusLetters
-    .map(l => l
-      ? `<span class="fp-letter">${l}</span>`
+    .map((l, i) => l
+      ? `<span class="fp-letter${newSlots.includes(i) ? ' fp-new' : ''}">${l}</span>`
       : `<span class="fp-unknown">?</span>`)
     .join('<span class="fp-sep"> · </span>');
 }
 
-function renderFinalPrompt() {
+function renderFinalPrompt(newSlots = []) {
   const el = document.getElementById('final-prompt');
   if (!el) return;
-  el.innerHTML = finalPromptHTML(S.final.bonusLetters);
+  el.innerHTML = finalPromptHTML(S.final.bonusLetters, newSlots);
+  const count = S.final.bonusLetters.filter(Boolean).length;
+  document.getElementById('final-progress').textContent = 'Final word · ' + count + ' of 6 letters';
 }
 
 // ─── Slot rendering ───────────────────────────────────────────────────────────
@@ -823,8 +866,15 @@ function renderFinalPrompt() {
 function renderSlots(wordIdx) {
   const ws       = wordIdx === 5 ? S.final : S.words[wordIdx];
   const isActive = S.activeWord === wordIdx;
+  const locked = wordIdx === 5 ? !allPrimaryDone() : isHardLocked(wordIdx);
   document.getElementById(`slots-${wordIdx}`).querySelectorAll('.slot').forEach((slot, p) => {
     slot.textContent = ws.guess[p] ?? '';
+    slot.disabled = locked || ws.solved || ws.confirmed[p];
+    slot.tabIndex = !slot.disabled && p === (isActive ? S.cursor : firstBlankSlot(ws)) ? 0 : -1;
+    const rowName = wordIdx === 5 ? 'Final word' : 'Word ' + (wordIdx + 1);
+    const circled = wordIdx < 5 && ws.bonusIndices.includes(p);
+    slot.setAttribute('aria-label', rowName + ', position ' + (p + 1) + ', ' +
+      (ws.guess[p] || 'blank') + (circled ? ', circled' : '') + (ws.confirmed[p] ? ', locked' : ''));
     slot.classList.toggle('filled',      ws.guess[p] !== null);
     slot.classList.toggle('confirmed',   ws.confirmed[p]);
     slot.classList.toggle('cursor-here', isActive && S.cursor === p);
@@ -864,6 +914,7 @@ function giveHint() {
   ws.confirmed[idx] = true;
   S.cursor = firstOpenSlot(ws);
   S.hintsUsed++;
+  if (ws.guess.every(Boolean)) { handleSubmit(); return; }
   renderSlots(S.activeWord);
   renderBank();
   saveState();
@@ -878,6 +929,7 @@ function renderBank() {
   resetHintTimer();
 
   const bank    = document.getElementById('bank');
+  const focusIndex = bank.contains?.(document.activeElement) ? Array.from(bank.children).indexOf(document.activeElement) : -1;
   bank.innerHTML = '';
 
   const isFinal = S.activeWord === 5;
@@ -905,7 +957,9 @@ function renderBank() {
   const cursorBankIdx = ws.bankSlots[S.cursor]; // null when cursor slot is empty
 
   letterStates.forEach(({ ch, confirmed }, bankIdx) => {
-    const tile = document.createElement('div');
+    const tile = document.createElement('button');
+    tile.disabled = confirmed || bankIdx === cursorBankIdx;
+    tile.setAttribute('aria-label', 'Letter ' + ch + (confirmed ? ', locked' : placedBankSet.has(bankIdx) ? ', placed' : ''));
     tile.className   = 'tile';
     tile.textContent = ch;
 
@@ -944,7 +998,14 @@ function renderBank() {
   if (hasPlaced) bkspBtn.addEventListener('click', doBackspace);
   bank.appendChild(bkspBtn);
 
-  updateSubmit();
+  if (focusIndex >= 0) {
+    const target = bank.children[focusIndex];
+    (target && !target.disabled ? target : document.getElementById('board')).focus({ preventScroll: true });
+  }
+  const rowName = S.activeWord === 5 ? 'Final word' : 'Word ' + (S.activeWord + 1) + ' of 5';
+  document.getElementById('active-label').textContent = rowName;
+  const firstMove = !S.words.some(w => w.solved || w.guess.some(Boolean)) && !S.wrongGuesses && !S.invalidAttempts;
+  document.getElementById('move-tip').hidden = !firstMove;
 }
 
 function shuffleBank() {
@@ -1012,6 +1073,7 @@ function shuffleBank() {
 
   if (isFinal) {
     S.final.bonusLetters = best;
+    ws.bankSlots = remapBankSlots(ws, best.join(''));
     renderFinalPrompt();
   } else {
     ws.scrambled  = best.join('');
@@ -1045,6 +1107,7 @@ function doBackspace() {
 }
 
 function renderJuggleTiles() {
+  document.getElementById('input-guide').hidden = true;
   clearTimeout(_hintTimer);
   _hintTimer = null;
   const hintBtn = document.getElementById('hint-btn');
@@ -1099,7 +1162,7 @@ function getConfirmedBankIndices(ws, allLetters) {
 function findFirstAvailableBankIdx(ws, letter) {
   const isFinal    = S.activeWord === 5;
   const allLetters = isFinal ? S.final.bonusLetters.filter(Boolean) : ws.scrambled.split('');
-  const confSet    = isFinal ? new Set() : getConfirmedBankIndices(ws, allLetters);
+  const confSet    = getConfirmedBankIndices(ws, allLetters);
   const takenSet   = new Set(ws.bankSlots.filter(bi => bi !== null));
   for (let bi = 0; bi < allLetters.length; bi++) {
     if (allLetters[bi] === letter && !confSet.has(bi) && !takenSet.has(bi)) return bi;
@@ -1131,6 +1194,8 @@ function placeTile(letter, bankIdx = null) {
   const ws = isFinal ? S.final : S.words[S.activeWord];
   if (ws.solved) return;
 
+  if (ws.confirmed[S.cursor]) return;
+  document.getElementById('play-status').textContent = '';
   if (letter === null) {
     ws.guess[S.cursor] = null;
     ws.bankSlots[S.cursor] = null;
@@ -1170,13 +1235,14 @@ function placeTile(letter, bankIdx = null) {
     ws.bankSlots[S.cursor] = bankIdx;
   }
 
+  if (letter !== null && ws.guess.every(Boolean)) {
+    handleSubmit();
+    return;
+  }
   advanceCursor();
   renderSlots(S.activeWord);
   renderBank();
   saveState();
-  if (letter !== null && ws.guess.every(g => g !== null)) {
-    setTimeout(handleSubmit, 150);
-  }
 }
 
 // ─── Cursor ───────────────────────────────────────────────────────────────────
@@ -1211,6 +1277,15 @@ function moveCursorLR(dir) {
 
 // ─── Word selection ───────────────────────────────────────────────────────────
 
+function keepRowInView(idx) {
+  const board = document.getElementById('board');
+  if (!(board.scrollHeight > board.clientHeight)) return;
+  const bounds = board.getBoundingClientRect();
+  const row = document.getElementById('row-' + idx).getBoundingClientRect();
+  if (row.bottom > bounds.bottom) board.scrollTop += row.bottom - bounds.bottom;
+  else if (row.top < bounds.top) board.scrollTop += row.top - bounds.top;
+}
+
 function selectWordAt(idx, preferredCursor) {
   if (idx === 5 && !allPrimaryDone()) return;
   if (isHardLocked(idx)) return;
@@ -1226,6 +1301,7 @@ function selectWordAt(idx, preferredCursor) {
   document.getElementById(`row-${idx}`).classList.add('active');
   renderAllSlots();
   renderBank();
+  keepRowInView(idx);
 }
 
 function selectWord(idx)  { selectWordAt(idx); }
@@ -1267,10 +1343,14 @@ function bindGlobalEvents() {
 
   document.addEventListener('visibilitychange', () => {
     if (!S.gameStarted || S.final.solved) return;
-    document.hidden ? Timer.pause() : Timer.resume();
+    if (document.hidden || document.querySelector('dialog[open]')) Timer.pause();
+    else Timer.resume();
   });
 
   document.getElementById('how-btn-game').addEventListener('click', () => openHowModal());
+  for (const [id, close] of [['how-modal', closeHowModal], ['achievements-modal', closeAchievementsModal]]) {
+    document.getElementById(id).addEventListener('cancel', e => { e.preventDefault(); close(); });
+  }
   document.getElementById('how-close').addEventListener('click', closeHowModal);
   document.getElementById('how-backdrop').addEventListener('click', closeHowModal);
   document.getElementById('how-continue').addEventListener('click', closeHowModal);
@@ -1291,18 +1371,18 @@ function bindGlobalEvents() {
 }
 
 function onKey(e) {
-  if (!S.gameStarted) return;
+  if (!S.gameStarted || S.final.solved || document.querySelector('dialog[open]')) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
   const k = e.key;
 
   if (k === 'ArrowLeft')  { e.preventDefault(); moveCursorLR(-1);                return; }
   if (k === 'ArrowRight') { e.preventDefault(); moveCursorLR(+1);                return; }
   if (k === 'ArrowUp')    { e.preventDefault(); shiftWord(-1);                   return; }
   if (k === 'ArrowDown')  { e.preventDefault(); shiftWord(+1);                   return; }
-  if (k === 'Tab')        { e.preventDefault(); shiftWord(e.shiftKey ? -1 : +1); return; }
 
   if (k === 'Backspace') { e.preventDefault(); doBackspace(); return; }
 
-  if (k === 'Enter') { e.preventDefault(); handleSubmit();  return; }
+  if (k === 'Enter' || k === ' ') return; // Let the focused control activate normally.
 
   if (/^[a-zA-Z]$/.test(k)) {
     const letter    = k.toUpperCase();
@@ -1310,7 +1390,7 @@ function onKey(e) {
     const available = isFinal
       ? S.final.bonusLetters.filter(Boolean)
       : S.words[S.activeWord].answer.split('').filter((_, i) => !S.words[S.activeWord].confirmed[i]);
-    if (available.includes(letter)) placeTile(letter);
+    if (available.includes(letter) && availableCount(letter) > 0) placeTile(letter);
   }
 }
 
@@ -1329,12 +1409,8 @@ function shiftWord(dir) {
 function isValidGuess(word) {
   const lower = word.toLowerCase();
   if (typeof PUZZLE_ANSWERS !== 'undefined' && PUZZLE_ANSWERS.has(lower)) return true;
-  if (typeof WORD_LIST === 'undefined') return true;
+  if (typeof WORD_LIST === 'undefined') return false;
   return WORD_LIST.has(lower);
-}
-
-function updateSubmit() {
-  // No submit button in the UI — auto-submission is handled in placeTile.
 }
 
 function shakeSubmit() {
@@ -1347,19 +1423,33 @@ function shakeSubmit() {
 }
 
 function handleSubmit() {
-  if (!S.gameStarted) return;
+  if (!S.gameStarted || S.final.solved) return;
   const isFinal = S.activeWord === 5;
   const ws      = isFinal ? S.final : S.words[S.activeWord];
 
-  if (!ws.guess.every(g => g !== null)) { shakeSubmit(); return; }
-  if (!isValidGuess(ws.guess.join(''))) {
-    S.invalidAttempts++;
-    shakeSubmit();
-    saveState();
+  if (ws.solved || !ws.guess.every(Boolean)) return;
+  const guess = ws.guess.join('');
+  if (guess === ws.answer) {
+    solveWord(isFinal);
     return;
   }
 
-  ws.guess.join('') === ws.answer ? solveWord(isFinal) : wrongGuess(isFinal, ws.guess.join(''));
+  const valid = isValidGuess(guess);
+  if (valid) S.wrongGuesses++;
+  else S.invalidAttempts++;
+  shakeSubmit();
+  for (let i = 0; i < ws.guess.length; i++) {
+    if (valid && guess[i] === ws.answer[i]) ws.confirmed[i] = true;
+    if (!ws.confirmed[i]) ws.guess[i] = null;
+    ws.bankSlots[i] = null;
+  }
+  S.cursor = firstOpenSlot(ws);
+  renderSlots(S.activeWord);
+  renderBank();
+  const locks = ws.confirmed.filter(Boolean).length;
+  announce(valid ? (locks ? 'Another word. Locked letters stay. Try the open spaces.' : 'Another word. Try the theme answer.') :
+    'Unknown word. Try again.');
+  saveState();
 }
 
 function solveWord(isFinal) {
@@ -1372,7 +1462,6 @@ function solveWord(isFinal) {
 
   if (!isFinal) {
     revealBonusLetters(justSolvedIdx);
-    renderAllSlots();
 
     if (allPrimaryDone()) {
       unlockFinalWord();
@@ -1388,12 +1477,12 @@ function solveWord(isFinal) {
         setActive(next);
       }
     }
+    announce(ws.answer + ' solved. ' + document.getElementById('final-progress').textContent +
+      '. ' + document.getElementById('active-label').textContent + ' ready.');
   } else {
     renderSlots(5);
     renderBank();
-    Timer.hidden = false;
-    Timer._render();
-    saveSettings();
+    announce('Final word solved. ' + ws.answer + '.');
     Timer.pause();
     saveState();
     trackEvent('finish', {
@@ -1408,35 +1497,39 @@ function solveWord(isFinal) {
   saveState();
 }
 
-function wrongGuess(isFinal, guess) {
-  S.wrongGuesses++;
-  const ws     = isFinal ? S.final : S.words[S.activeWord];
-  const answer = ws.answer;
+function announce(message) {
+  document.getElementById('play-status').textContent = message;
+}
 
-  document.getElementById(`slots-${S.activeWord}`).classList.add('shake');
-  setTimeout(() => document.getElementById(`slots-${S.activeWord}`)?.classList.remove('shake'), 400);
-
-  // Confirm any correct-position letters (positional check handles duplicates correctly).
-  for (let i = 0; i < 6; i++) {
-    if (!ws.confirmed[i] && guess[i] === answer[i]) {
-      ws.bankSlots[i] = null; // confirmed; freed back to confirmedRem pool
-      ws.confirmed[i] = true;
-      if (!isFinal && S.words[S.activeWord].bonusIndices.includes(i)) {
-        revealOneLetter(guess[i]);
-      }
-    }
+// Reconcile only legacy banks whose letters disagree with the solved source rows.
+// Preserve a valid shuffled bank and any legal letters already placed in the final.
+function repairSavedBonusLetters() {
+  const earned = S.words.filter(w => w.solved).flatMap(w => w.bonusIndices.map(i => w.answer[i]));
+  const actual = S.final.bonusLetters.filter(Boolean);
+  if (actual.slice().sort().join('') === earned.slice().sort().join('')) return false;
+  const bank = Array(6).fill(null);
+  earned.forEach((ch, i) => { bank[S.puzzle.bonusSlotOrder[i]] = ch; });
+  S.final.bonusLetters = bank;
+  const remaining = bank.filter(Boolean);
+  for (const locked of [true, false]) {
+    S.final.guess.forEach((ch, i) => {
+      if (!ch || Boolean(S.final.confirmed[i]) !== locked) return;
+      const pos = remaining.indexOf(ch);
+      if (pos >= 0) remaining.splice(pos, 1);
+      else { S.final.guess[i] = null; S.final.confirmed[i] = false; }
+    });
   }
-
-  S.cursor = firstOpenSlot(ws);
-  renderSlots(S.activeWord);
-  renderBank();
-  saveState();
+  S.final.bankSlots = remapBankSlots(S.final, bank.join(''));
+  if (S.activeWord === 5 && !S.final.solved) S.cursor = firstBlankSlot(S.final);
+  return true;
 }
 
 // ─── Bonus letters ────────────────────────────────────────────────────────────
 
 function revealBonusLetters(wordIdx) {
-  S.words[wordIdx].bonusIndices.forEach(pos => revealOneLetter(S.words[wordIdx].answer[pos]));
+  const word = S.words[wordIdx];
+  const newSlots = word.bonusIndices.map(pos => revealOneLetter(word.answer[pos]));
+  renderFinalPrompt(newSlots);
 }
 
 function revealOneLetter(letter) {
@@ -1445,7 +1538,7 @@ function revealOneLetter(letter) {
   if (revealIdx >= 6) return;
   const slot = S.puzzle.bonusSlotOrder[revealIdx];
   S.final.bonusLetters[slot] = letter;
-  renderFinalPrompt();
+  return slot;
 }
 
 // ─── Final word activation ────────────────────────────────────────────────────
@@ -1459,12 +1552,12 @@ function unlockFinalWord() {
 
 function openHowModal() {
   if (S.gameStarted && !S.final.solved) Timer.pause();
-  document.getElementById('how-modal').classList.add('modal-open');
+  document.getElementById('how-modal').showModal();
   HOW_ANIMATION.start();
 }
 
 function closeHowModal() {
-  document.getElementById('how-modal').classList.remove('modal-open');
+  document.getElementById('how-modal').close();
   HOW_ANIMATION.clear();
   if (S.gameStarted && !S.final.solved) Timer.resume();
 }
@@ -1477,11 +1570,11 @@ function openAchievementsModal(fromCompletion = false) {
   _achFromCompletion = fromCompletion;
   if (S.gameStarted && !S.final.solved) Timer.pause();
   renderAchievementsGrid();
-  document.getElementById('achievements-modal').classList.add('modal-open');
+  document.getElementById('achievements-modal').showModal();
 }
 
 function closeAchievementsModal() {
-  document.getElementById('achievements-modal').classList.remove('modal-open');
+  document.getElementById('achievements-modal').close();
   if (S.gameStarted && !S.final.solved) Timer.resume();
   if (_achFromCompletion) {
     _achFromCompletion = false;
@@ -1544,17 +1637,15 @@ function showCompletion() {
 
   const { earnedThisSession } = checkAndUnlockAchievements();
   const time      = Timer.format();
-  const cleanPlay = S.wrongGuesses === 0;
-
-  const tags = [];
-  if (S.hardMode) tags.push('Hard');
-
-  // Build share text with URL embedded so iMessage shows the full message
-  const url        = getShareUrl();
-  const timeStr    = 'Solved in ' + time + (S.hardMode ? '*' : '');
-  const shareLines = ["Today's JUGGLE", S.puzzle.theme, timeStr];
+  const tags = S.hardMode ? ['Hard mode'] : [];
+  const url = getShareUrl();
+  const shareLines = ['Juggle · ' + todayDisplayDate()];
+  if (!S.puzzle.theme.toUpperCase().replace(/[^A-Z]/g, '').includes(S.final.answer)) shareLines.push(S.puzzle.theme);
+  const hintText = S.hintsUsed ? S.hintsUsed + (S.hintsUsed === 1 ? ' hint' : ' hints') : 'No hints';
+  shareLines.push(['5 words + final', hintText, ...tags, ...(Timer.hidden ? [] : [time])].join(' · '));
+  shareLines.push('Can you find the final word?');
   if (url) shareLines.push(url);
-  const shareText  = shareLines.join('\n');
+  const shareText = shareLines.join('\n');
 
   const achSection = earnedThisSession.length ? `
     <div id="completion-achievements">
@@ -1568,20 +1659,23 @@ function showCompletion() {
       }).join('')}
     </div>` : '';
 
-  const overlay = document.createElement('div');
+  const overlay = document.createElement('dialog');
   overlay.id = 'completion';
+  overlay.setAttribute('aria-labelledby', 'completion-answer');
   overlay.innerHTML = `
     <div id="completion-card">
-      <button class="modal-close" id="completion-close">✕</button>
+      <button class="modal-close" id="completion-close" aria-label="Close results">✕</button>
       <div id="completion-theme">${S.puzzle.theme}</div>
-      <div id="completion-time">${time}${S.hardMode ? '<sup>*</sup>' : ''}</div>
+      <h2 id="completion-answer">${S.final.answer}</h2>
+      <div class="result-detail">Final word solved · ${hintText}${Timer.hidden ? '' : ' · ' + time}</div>
       <div id="completion-tags">
         ${tags.map(t => `<span class="ctag">${t}</span>`).join('')}
       </div>
       ${achSection}
       <button class="ghost-btn" id="ach-from-card" style="font-size:0.72rem;">View achievements →</button>
       <button id="share-btn">Share</button>
-      <div id="share-confirm" class="hidden"></div>
+      <div id="share-confirm" class="hidden" role="status"></div>
+      <textarea id="share-copy" aria-label="Result to copy" rows="4" hidden readonly></textarea>
       <div id="feedback-wrap">
         <button id="feedback-toggle" class="ghost-btn">Give feedback</button>
         <div id="feedback-box" class="hidden">
@@ -1593,8 +1687,9 @@ function showCompletion() {
   `;
   document.body.appendChild(overlay);
 
+  overlay.showModal();
   let stopConfetti = null;
-  if (!confettiFired && typeof confetti === 'function') {
+  if (!confettiFired && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && typeof confetti === 'function') {
     confettiFired = true;
     setTimeout(() => {
       const card = overlay.querySelector('#completion-card');
@@ -1617,7 +1712,9 @@ function showCompletion() {
   const dismissOverlay = () => {
     if (stopConfetti) { stopConfetti(); stopConfetti = null; }
     overlay.remove();
+    document.getElementById('view-results-btn').focus();
   };
+  overlay.addEventListener('cancel', e => { e.preventDefault(); dismissOverlay(); });
   overlay.addEventListener('click', e => { if (e.target === overlay) dismissOverlay(); });
   overlay.querySelector('#completion-close').addEventListener('click', dismissOverlay);
   overlay.querySelector('#ach-from-card').addEventListener('click', () => { dismissOverlay(); openAchievementsModal(true); });
@@ -1631,13 +1728,26 @@ function showCompletion() {
       setTimeout(() => shareConfirm.classList.add('hidden'), 2500);
     };
 
+    const copyResult = async () => {
+      try {
+        await navigator.clipboard.writeText(shareText);
+        showMsg('Copied to clipboard!');
+        trackEvent('share');
+      } catch {
+        const field = overlay.querySelector('#share-copy');
+        field.hidden = false;
+        field.value = shareText;
+        field.focus();
+        field.select();
+        showMsg('Select and copy your result.');
+      }
+    };
     if (navigator.share) {
       navigator.share({ text: shareText })
         .then(() => { showMsg('Shared!'); trackEvent('share'); })
-        .catch(err => { if (err.name !== 'AbortError') copyToClipboard(shareText, showMsg); });
+        .catch(err => { if (err.name !== 'AbortError') copyResult(); });
     } else {
-      copyToClipboard(shareText, showMsg);
-      trackEvent('share');
+      copyResult();
     }
   });
 
@@ -1694,14 +1804,6 @@ function showCompletion() {
       btn.disabled    = false;
     }
   });
-}
-
-// ─── Share helpers ────────────────────────────────────────────────────────────
-
-function copyToClipboard(text, callback) {
-  navigator.clipboard.writeText(text)
-    .then(() => callback && callback('Copied to clipboard!'))
-    .catch(() => callback && callback('Could not copy — try long-pressing'));
 }
 
 // ─── Analytics ────────────────────────────────────────────────────────────────

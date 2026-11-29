@@ -250,7 +250,7 @@ button,
   opacity: 0;
   pointer-events: none;
 }
-#how-modal.modal-open {
+#how-modal[open] {
   opacity: 1;
   pointer-events: auto;
 }
@@ -882,29 +882,6 @@ header {
   border-color: var(--black);
 }
 
-/* ─── Submit button ──────────────────────────────────────────────────────────── */
-
-#submit-btn {
-  display: block;
-  width: 100%;
-  padding: 13px 0;
-  background: var(--grey-lt);
-  color: var(--grey-md);
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  border: none;
-  border-radius: var(--radius);
-  cursor: default;
-}
-
-#submit-btn.btn-ready {
-  background: var(--black);
-  color: var(--white);
-  cursor: pointer;
-}
-
 /* Hint button — lives inside bank-area's top padding so it never overlaps the board. */
 #hint-btn {
   position: absolute;
@@ -990,15 +967,10 @@ header {
   color: var(--grey-dk);
 }
 
-#completion-time {
+#completion-answer {
   font-size: 2.4rem;
   font-weight: 900;
   letter-spacing: 0.06em;
-}
-
-#completion-time sup {
-  font-size: 0.9rem;
-  vertical-align: super;
 }
 
 #completion-tags {
@@ -1087,7 +1059,7 @@ header {
   opacity: 0;
   pointer-events: none;
 }
-#achievements-modal.modal-open {
+#achievements-modal[open] {
   opacity: 1;
   pointer-events: auto;
 }
@@ -1235,4 +1207,56 @@ header {
   padding-top: 16px;
   font-style: italic;
   letter-spacing: 0.02em;
+}
+
+dialog { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; margin: 0; background: transparent; color: inherit; }
+dialog.modal:not([open]), dialog#completion:not([open]) { display: none; }
+#pregame-settings { width: 100%; }
+#pregame-settings summary { cursor: pointer; font-size: .85rem; padding: 6px; color: #514c46; }
+#ready-btn { letter-spacing: .035em; }
+#pregame-date, .result-detail { color: #625c55; }
+.slot { appearance: none; border: 0; border-radius: 0; border-bottom: 2px solid var(--black); background: transparent; color: inherit; font-family: inherit; padding: 0; }
+.tile, #timer-display { font-family: inherit; }
+#timer-display { background: transparent; border: 0; }
+:focus-visible { outline: 2px solid #395662; outline-offset: 2px; }
+.toggle-track input:focus-visible + .toggle-thumb { outline: 2px solid #395662; outline-offset: 2px; }
+#input-guide { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: center; gap: .5rem; font-size: .8rem; margin-bottom: 6px; }
+#move-tip, #final-progress { color: #60594f; }
+#final-progress { font-size: .75rem; font-weight: 700; margin-bottom: 3px; }
+#play-status { font-size: .8rem; text-align: center; color: #48423a; }
+#play-status:not(:empty) { margin-bottom: 6px; }
+.result-detail { font-size: .85rem; margin: 4px 0 8px; }
+#already-solved { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .shake { animation: none !important; }
+  .fp-letter, .how-slot { transition: none !important; }
+}
+
+/* Keep the two actions and six tiles on one line, including 320px phones. */
+#bank { flex-wrap: nowrap; gap: clamp(2px, 1vw, 6px); }
+#bank > button { min-width: 0; flex-shrink: 1; min-height: 44px; }
+#pregame, #completion { overflow-y: auto; }
+#pregame-card, #completion-card { margin-block: auto; }
+#pregame { flex-direction: column; }
+#completion { flex-direction: column; }
+#pregame-card, #completion-card { flex-shrink: 0; }
+
+#input-guide[hidden] { display: none; }
+
+.word-row.active:not(.final-row)::before {
+  content: attr(data-word-label);
+  font-size: .7rem;
+  font-weight: 700;
+  color: #48423a;
+  margin-bottom: 2px;
+}
+#share-copy { width: 100%; font: inherit; font-size: .8rem; }
+
+#active-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: no-preference) {
+  .fp-new { display: inline-block; animation: collect-letter .25s ease-out; }
+  @keyframes collect-letter {
+    from { transform: translateY(-.35em); color: var(--black); }
+    to { transform: translateY(0); }
+  }
 }

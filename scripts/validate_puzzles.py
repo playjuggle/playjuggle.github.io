@@ -23,6 +23,20 @@ DEFAULT_DATA_PATH = REPO_ROOT / "puzzles.js"
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ANSWER_RE = re.compile(r"^[A-Z]{6}$")
+# Earlier dates are published history. New entries also receive editorial review
+# for meaning, including mass nouns and identical singular/plural spellings.
+SINGULAR_POLICY_START = date(2026, 11, 5)
+REVIEWED_S_ENDINGS = frozenset('''
+    ABACUS ACCESS ACROSS ALWAYS BYPASS CACTUS CAMPUS CANVAS CENSUS CHORUS
+    CIRCUS CITRUS CORPUS COSMOS CRISIS DISCUS DURESS EGRESS EXCESS FAMOUS
+    FUNGUS GENIUS GRATIS HAGGIS HIATUS HUBRIS LITMUS MANTIS PATHOS PELVIS
+    RADIUS RECESS REMISS RHESUS STATUS STASIS STRESS STYLUS TENNIS THESIS
+    TYPHUS VENOUS WALRUS
+'''.split())
+IRREGULAR_PLURALS = frozenset('''
+    AIRMEN ALUMNI BOWMEN CATTLE CRANIA FEMORA FLORAE GENERA ICEMEN LARVAE
+    LAYMEN OILMEN PEOPLE SEAMEN STRATA YEOMEN
+'''.split())
 REQUIRED_ENTRY_FIELDS = ("date", "theme", "row")
 
 
@@ -498,6 +512,15 @@ def validate(publishing_range, entries):
                                   loc_date, loc_theme))
 
         valid_answers = [a for a in primary_answers if a is not None]
+        if e["date_obj"] and e["date_obj"] >= SINGULAR_POLICY_START:
+            if final_ok and final_word in re.sub(r"[^A-Z]", "", loc_theme.upper()):
+                diags.append(err("final-in-theme", f"Theme spells out the final word {final_word}",
+                                  loc_date, loc_theme))
+            for word in valid_answers + ([final_word] if final_ok else []):
+                if word in IRREGULAR_PLURALS or (word.endswith("S") and word not in REVIEWED_S_ENDINGS):
+                    diags.append(err("plural-review", f"{word}: plural answers are forbidden. "
+                                     "For a singular S-ending word, verify its sense and record it "
+                                     "in REVIEWED_S_ENDINGS.", loc_date, loc_theme))
         seen_answers = set()
         repeated_answers = set()
         for a in valid_answers:

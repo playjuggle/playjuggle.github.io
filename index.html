@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Juggle</title>
-  <meta name="description" content="Juggle — the daily word puzzle. Unscramble five connected words to reveal the hidden theme." />
+  <meta name="description" content="Juggle — the daily word puzzle. Unscramble five themed words. Collect the circled letters for one final answer." />
 
   <!-- Open Graph / iMessage / social previews -->
   <meta property="og:type"        content="website" />
   <meta property="og:url"         content="https://playjuggle.github.io" />
   <meta property="og:title"       content="Juggle" />
-  <meta property="og:description" content="A daily word puzzle. Unscramble five connected words to find the hidden theme." />
+  <meta property="og:description" content="A daily word puzzle. Unscramble five themed words. Collect the circled letters for one final answer." />
   <meta property="og:image"       content="https://playjuggle.github.io/og-image.png" />
   <meta property="og:image:type"   content="image/png" />
   <meta property="og:image:width"  content="1200" />
@@ -20,11 +20,11 @@
   <!-- Twitter / X -->
   <meta name="twitter:card"        content="summary_large_image" />
   <meta name="twitter:title"       content="Juggle" />
-  <meta name="twitter:description" content="A daily word puzzle. Unscramble five connected words to find the hidden theme." />
+  <meta name="twitter:description" content="A daily word puzzle. Unscramble five themed words. Collect the circled letters for one final answer." />
   <meta name="twitter:image"       content="https://playjuggle.github.io/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="icon" id="favicon" href="data:,">
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -36,45 +36,47 @@
       <div id="pregame-brand"><span class="logo-l" data-li="0">J</span><span class="logo-l" data-li="1">U</span><span class="logo-l" data-li="2">G</span><span class="logo-l" data-li="3">G</span><span class="logo-l" data-li="4">L</span><span class="logo-circle logo-l" data-li="5">E</span></div>
 
       <div id="theme-module">
-        <div class="theme-eyebrow">Today's Theme</div>
+        <div class="theme-eyebrow" id="theme-eyebrow">Today's Theme</div>
         <div id="theme-title"></div>
       </div>
 
       <div id="pregame-date"></div>
 
-      <div id="pregame-toggles">
-        <label class="toggle-row" for="hard-check">
-          <div class="mode-text">
-            <span class="mode-name">Hard Mode</span>
-            <span class="mode-desc">Solve one word at a time</span>
-          </div>
-          <div class="toggle-track">
-            <input type="checkbox" id="hard-check" />
-            <span class="toggle-thumb"></span>
-          </div>
-        </label>
-        <label class="toggle-row" for="timer-hide-check">
-          <div class="mode-text">
-            <span class="mode-name">Hide Timer</span>
-            <span class="mode-desc">Play without seeing elapsed time</span>
-          </div>
-          <div class="toggle-track">
-            <input type="checkbox" id="timer-hide-check" />
-            <span class="toggle-thumb"></span>
-          </div>
-        </label>
-      </div>
-
-      <button id="ready-btn">READY</button>
+      <button id="ready-btn">Play today's puzzle</button>
+      <details id="pregame-settings">
+        <summary>Settings</summary>
+        <div id="pregame-toggles">
+          <label class="toggle-row" for="hard-check">
+            <div class="mode-text">
+              <span class="mode-name">Hard Mode</span>
+              <span class="mode-desc">Solve one word at a time</span>
+            </div>
+            <div class="toggle-track">
+              <input type="checkbox" id="hard-check" />
+              <span class="toggle-thumb"></span>
+            </div>
+          </label>
+          <label class="toggle-row" for="timer-hide-check">
+            <div class="mode-text">
+              <span class="mode-name">Hide Timer</span>
+              <span class="mode-desc">Play without seeing elapsed time</span>
+            </div>
+            <div class="toggle-track">
+              <input type="checkbox" id="timer-hide-check" />
+              <span class="toggle-thumb"></span>
+            </div>
+          </label>
+        </div>
+      </details>
       <button id="how-btn-pre" class="ghost-btn">How to play</button>
     </div>
   </div>
 
   <!-- ── How to play modal ─────────────────────────────────────────────────── -->
-  <div id="how-modal" class="modal">
+  <dialog id="how-modal" class="modal" aria-label="How to play">
     <div class="modal-backdrop" id="how-backdrop"></div>
     <div class="modal-card">
-      <button class="modal-close" id="how-close">✕</button>
+      <button class="modal-close" id="how-close" aria-label="Close help">✕</button>
 
       <div class="how-title">
         <span>HOW TO PLAY</span>
@@ -82,7 +84,8 @@
       </div>
 
       <div class="how-body">
-        <p>Unscramble five six-letter words connected to today's theme. Circled spaces reveal letters for one final answer. You have unlimited guesses.</p>
+        <p>Tap or type six letters to solve each themed word. Guesses are checked automatically. If another word fits the letters, its correctly placed letters stay locked. Each solved row sends its circled letters to the final word.</p>
+        <p>In standard play, tap another row or use the up and down arrows to switch words.</p>
 
         <div class="how-example">
           <div class="how-example-prompt">L · P · P · U · R · E</div>
@@ -100,19 +103,19 @@
 
       <button id="how-continue" class="continue-btn">Continue</button>
     </div>
-  </div>
+  </dialog>
 
   <!-- ── Achievements modal ───────────────────────────────────────────────── -->
-  <div id="achievements-modal" class="modal">
+  <dialog id="achievements-modal" class="modal" aria-label="Achievements">
     <div class="modal-backdrop" id="ach-backdrop"></div>
     <div class="modal-card">
-      <button class="modal-close" id="ach-close">✕</button>
+      <button class="modal-close" id="ach-close" aria-label="Close achievements">✕</button>
       <div class="how-title">ACHIEVEMENTS</div>
       <div id="ach-count"></div>
       <div id="achievements-grid"></div>
       <div id="ach-note">Check back later for new achievements to unlock</div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ── Main game ─────────────────────────────────────────────────────────── -->
   <div id="app">
@@ -125,7 +128,7 @@
         </div>
         <h1 id="logo"><span class="logo-l" data-li="0">J</span><span class="logo-l" data-li="1">U</span><span class="logo-l" data-li="2">G</span><span class="logo-l" data-li="3">G</span><span class="logo-l" data-li="4">L</span><span class="logo-circle logo-l" data-li="5">E</span></h1>
         <div id="timer-wrap">
-          <span id="timer-display" data-tooltip="Hide timer">0:00</span>
+          <button id="timer-display" aria-label="Hide timer" data-tooltip="Hide timer">0:00</button>
           <button id="achievements-btn" class="icon-btn" aria-label="Achievements">★</button>
         </div>
       </div>
@@ -135,17 +138,19 @@
       </div>
     </header>
 
-    <div id="board"></div>
+    <div id="board" tabindex="-1" aria-label="Puzzle board"></div>
 
     <div id="bank-area">
+      <div id="input-guide"><strong id="active-label"></strong><span id="move-tip">Tap or type the letters</span></div>
+      <div id="play-status" role="status" aria-live="polite" aria-atomic="true"></div>
       <button id="hint-btn" class="hidden">Reveal Letter</button>
-      <div id="bank"></div>
+      <div id="bank" role="group" aria-labelledby="active-label"></div>
       <button id="view-results-btn" class="hidden">View Results</button>
     </div>
 
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
   <script src="puzzles.js"></script>
   <script src="game.js"></script>
   <script src="wordlist.js"></script>

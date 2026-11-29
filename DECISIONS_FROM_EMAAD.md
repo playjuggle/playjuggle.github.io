@@ -1,7 +1,12 @@
-﻿# Decisions from Emaad
+# Decisions from Emaad
 
 Newest first. Every scheduled run reads this file before choosing work.
 Each entry is an executive decision and is binding until a later entry supersedes it.
+
+## 2026-11-29 — Future puzzle answers and the player experience
+
+Every future answer must be nonplural in its intended sense, including irregular plurals. The final must have a clear connection to the five primaries and must not appear in the theme. Preserve published history. Full guesses check automatically. Only the authored answer solves a row. Valid alternate words lock correctly positioned letters for the retry, and circled letters are awarded when the row is solved.
+
 
 ## 2026-10-03 (later) — Generate batches only when needed
 

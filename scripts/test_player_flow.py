@@ -1,0 +1,102 @@
+"""Regression coverage for full-row input, old saves, and the editorial cutoff."""
+import unittest
+
+from test_storage_resilience import run_js
+from validate_puzzles import validate
+
+
+class PlayerFlowTests(unittest.TestCase):
+    setup_game = """
+        window.location.search = '?date=2026-10-16';
+        init();
+        onReady();
+        function typeWord(text) {
+          for (const ch of text) placeTile(ch);
+        }
+    """
+
+    def test_alternate_locks_only_right_positions_then_advances_on_last_letter(self):
+        actual = run_js(self.setup_game + """
+            typeWord('SHEETS');
+            typeWord('LOWEST');
+            const before = {
+              guess: S.words[1].guess.slice(),
+              locks: S.words[1].confirmed.slice(),
+              bonus: S.final.bonusLetters.filter(Boolean),
+              cursor: S.cursor
+            };
+            loadState();
+            typeWord('TLSREMOTEHANGERMIRROR');
+            const bank = S.final.bonusLetters.slice().sort().join('');
+            Timer.hidden = true;
+            saveSettings();
+            typeWord('RESORT');
+            handleSubmit();
+            JSON.stringify({ before, bank, solved: S.final.solved, hidden: loadSettings().timerHidden,
+              finishes: __fetchCalls.filter(c => JSON.parse(c.opts.body).event === 'finish').length });
+        """)
+        self.assertEqual(actual['before'], {
+            'guess': [None, 'O', 'W', 'E', None, None],
+            'locks': [False, True, True, True, False, False], 'bonus': [], 'cursor': 0})
+        self.assertEqual(actual['bank'], 'EORRST')
+        self.assertTrue(actual['solved'] and actual['hidden'])
+        self.assertEqual(actual['finishes'], 1)
+
+    def test_unknown_word_keeps_only_existing_hint_and_last_hint_advances(self):
+        actual = run_js(self.setup_game + """
+            giveHint();
+            typeWord('STEEH');
+            const retry = S.words[0].guess.slice();
+            for (let i=0; i<5; i++) giveHint();
+            JSON.stringify({retry, invalid:S.invalidAttempts, active:S.activeWord});
+        """)
+        self.assertEqual(actual, {'retry': ['S', None, None, None, None, None], 'invalid': 1, 'active': 1})
+
+    def test_archive_fallback_uses_source_date_and_reset_targets_requested_key(self):
+        actual = run_js("""
+            const end = PUZZLE_PUBLISHING_RANGE.end;
+            window.location.search = '?date=' + end;
+            init(); onReady(); placeTile(S.words[0].scrambled[0]);
+            const key = puzzleStorageKey();
+            const placed = S.words[0].guess.join('');
+            window.location.search = '?reset=1&date=2099-01-01';
+            localStorage.setItem('juggle_puzzle_2099-01-01', 'old fallback');
+            init();
+            JSON.stringify({sameKey:puzzleStorageKey() === key, label:isArchive(),
+              progress:S.words[0].guess.join('') === placed, date:todayKey() === end,
+              removed:localStorage.getItem('juggle_puzzle_2099-01-01') === null});
+        """)
+        self.assertTrue(all(actual.values()), actual)
+
+    def test_corrupt_final_bank_repairs_in_place_and_valid_shuffle_survives(self):
+        actual = run_js(self.setup_game + """
+            typeWord('SHEETSTOWELSREMOTEHANGERMIRROR');
+            S.final.bonusLetters = [...'OEEOTS'];
+            S.final.guess = ['R', 'E', null, null, null, null];
+            S.final.confirmed[1] = true;
+            saveState();
+            loadState();
+            const repaired = JSON.parse(localStorage.getItem(puzzleStorageKey())).final;
+            S.final.bonusLetters.reverse();
+            const shuffle = S.final.bonusLetters.join('');
+            saveState(); loadState();
+            JSON.stringify({bank:repaired.bonusLetters.slice().sort().join(''), guess:repaired.guess,
+              locked:repaired.confirmed[1], shufflePreserved:S.final.bonusLetters.join('') === shuffle});
+        """)
+        self.assertEqual(actual, {'bank':'EORRST', 'guess':['R','E',None,None,None,None],
+                                  'locked':True, 'shufflePreserved':True})
+
+
+class EditorialTests(unittest.TestCase):
+    @staticmethod
+    def rules(theme, row, day='2026-11-05'):
+        entries = [dict(date=day, theme=theme, row=row)]
+        return {d.rule for d in validate({'start':day,'end':day}, entries)}
+
+    def test_final_in_title_and_regular_and_irregular_plurals(self):
+        row = 'ZEBRAS, LARVAE, TUMBLE, CITRUS, SOURCE, SIGNAL'
+        self.assertIn('final-in-theme', self.rules('A Sig-nal at Dawn', row))
+        self.assertIn('plural-review', self.rules('At Dawn', row))
+        self.assertIn('plural-review', self.rules('At Dawn', row.replace('ZEBRAS','ORATOR')))
+        self.assertNotIn('plural-review', self.rules('At Dawn', row.replace('ZEBRAS','ORATOR').replace('LARVAE','POTTER')))
+        self.assertNotIn('plural-review', self.rules('At Dawn', row, '2026-11-04'))
