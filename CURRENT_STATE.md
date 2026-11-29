@@ -1,5 +1,11 @@
 # Juggle Current State
 
+## Manual operation · November 29, 2026
+
+The player and editorial release at `a80fce7` is live on GitHub Pages. All 74 scheduled puzzles validated cleanly. The last scheduled date is December 14, 2026. The first open date is December 15. Until another batch ships, later dates display the latest published puzzle as an archive entry.
+
+The shared laptop scheduler and Telegram connection have been retired. Start a session when work is needed and use the manual procedure in `puzzle-batches/README.md`. Earlier entries below record the former workflow.
+
 ## Daily puzzle recovery · November 29, 2026
 
 The November 5–24 batch passed the independent publication gate. The November 25–December 14 batch passed local validation with 74 contiguous schedule entries, zero errors and warnings, and all 102 tests passing. The two QC records describe the word choices. The standing gate owns publication. The player worktree contains the separate proposed app changes.

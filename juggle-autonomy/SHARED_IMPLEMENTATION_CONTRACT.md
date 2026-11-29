@@ -17,7 +17,7 @@ Do not average conflicting sources. Follow the higher/current authority and iden
 
 ## One implementation writer
 
-Exactly one implementation owner exists at a time: `codex` or none. Supervisor state, not conversation memory, records ownership and task status. Codex must not start a second concurrent implementation process for the same task.
+Use one implementation writer per request. The active handoff and Git status record the work in progress.
 
 Codex is the sole implementation worker. If Codex cannot resolve a product or architecture decision, or confidence is too low to proceed safely, stop and record the decision for Emaad rather than guessing or transferring implementation ownership.
 
@@ -84,7 +84,7 @@ If none applies, do not guess at broad refactor strategy, unresolved product jud
 
 ## Efficient resumption
 
-Before resuming after a material interruption or ownership-state transition, record the relevant status, staged/unstaged diff, untracked paths, and content fingerprint where the local supervisor supports them. This preserves a clear continuity point and prevents accidental loss or duplication of work.
+Before resuming after an interruption, inspect the staged and unstaged diff and untracked paths. Use the handoff to distinguish the requested work from existing edits.
 
 Re-read only the changed handoff/context, current diff, and unfinished work; revisit broader project documents only when a named unresolved question requires them.
 

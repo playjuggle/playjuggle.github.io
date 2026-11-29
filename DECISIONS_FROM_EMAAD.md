@@ -1,7 +1,11 @@
 # Decisions from Emaad
 
-Newest first. Every scheduled run reads this file before choosing work.
+Newest first. Read the latest applicable decision before starting work.
 Each entry is an executive decision and is binding until a later entry supersedes it.
+
+## 2026-11-29 — Retire unattended operation
+
+Emaad turned off the shared OpenClaw setup for Juggle and Sugarcore, including automatic coding, puzzle refills, Sugarcore Git backups, and Telegram reports and commands. Future work starts on request. Puzzle batches use the manual publishing procedure in `puzzle-batches/README.md`. A commit or push requires explicit approval, including a routine content release. This supersedes both October 3 unattended publishing decisions. The editorial standards and protections for published puzzles still apply.
 
 ## 2026-11-29 — Future puzzle answers and the player experience
 

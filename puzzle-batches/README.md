@@ -85,10 +85,20 @@ passes are free of `ERROR` diagnostics, atomically rewrites the target:
 - The write is atomic (temp file + rename) and refuses if the target changed
   on disk since it was read.
 
-## Safe next steps after a clean `apply`
+## Publish a batch by hand
 
-1. Re-run `python3 scripts/validate_puzzles.py` against the updated file to
-   confirm it's still clean (aside from any accepted warnings).
-2. Review the diff by hand.
-3. Commit/deploy as a separate, explicit step — `manage_puzzle_batch.py`
-   never commits, pushes, installs anything, or deploys.
+GitHub Pages serves each dated puzzle even when the maintainer's computer is off. A person can prepare and release a batch with Python 3, Node.js for the game tests, and Git. Run the commands from the repository root. On Windows, use `py -3` or the path to a Python 3 executable in place of `python3`.
+
+1. Read [the editorial standard](../juggle-autonomy/PUZZLE_QUALITY_STANDARD.md). Copy `template.json` to `puzzle-batches/candidate-START-to-END.json`, substituting actual dates. Begin the day after the current range ends. Record the weakest word and why it stays, and the connection to the final, for each date in `puzzle-batches/QC-START-to-END.md`.
+2. Check the candidate's answers and themes for reuse within the batch, in the live schedule, and in `puzzle-batches/approved-live-puzzles-2026-06-17.js`. Ignore marker asterisks when comparing words. Review singular usage and title spoilers for every entry.
+3. Run the `check` and `apply` commands above with the candidate's path. Resolve batch errors and warnings before release. Then run the checks below. Confirm all tests run with Node.js available.
+
+```sh
+python3 scripts/validate_puzzles.py
+python3 -m unittest discover -s scripts -p "test_*.py"
+git diff --check
+git diff -- puzzles.js
+```
+
+4. Inspect the puzzle diff. Only the new entries and range end should change. For a local preview, run `python3 -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000/?date=YYYY-MM-DD` with a candidate date in a private browser window. Stop the server with Ctrl+C.
+5. When Emaad approves publication, stage the reviewed puzzle file, candidate, and QC record, commit them, and push to `origin/main`. Verify that the public `puzzles.js` contains the new range end and open the first and last dates at [Play Juggle](https://playjuggle.github.io/). Further batches start on request.
