@@ -15,6 +15,40 @@ class PlayerFlowTests(unittest.TestCase):
         }
     """
 
+    def test_share_numbers_the_played_puzzle_and_links_to_that_same_date(self):
+        actual = run_js("""
+            function sharedResult(date) {
+              window.location.search = '?date=' + date;
+              init();
+              Timer.elapsed = 42000;
+              return getShareText(Timer.format());
+            }
+            JSON.stringify({
+              first: sharedResult('2026-10-02'),
+              school: sharedResult('2026-11-29'),
+              fallback: sharedResult('2099-01-01'),
+              lastDate: PUZZLE_PUBLISHING_RANGE.end,
+              count: Object.keys(PUZZLES).length,
+            });
+        """)
+        base = 'https://playjuggle.github.io/?date='
+        self.assertEqual(actual['first'], 'Juggle #1 · Home Office · 0:42\n' + base + '2026-10-02')
+        self.assertEqual(actual['school'], 'Juggle #59 · School Supplies · 0:42\n' + base + '2026-11-29')
+        result, link = actual['fallback'].split('\n')
+        self.assertTrue(result.startswith(f"Juggle #{actual['count']} · "))
+        self.assertEqual(link, base + actual['lastDate'])
+
+    def test_share_keeps_hidden_time_and_legacy_answer_spoilers_private(self):
+        actual = run_js("""
+            window.location.search = '?date=2026-11-01';
+            init();
+            Timer.hidden = true;
+            S.hardMode = true;
+            S.hintsUsed = 2;
+            JSON.stringify(getShareText('0:42'));
+        """)
+        self.assertEqual(actual, 'Juggle #31\nhttps://playjuggle.github.io/?date=2026-11-01')
+
     def test_switching_rows_resumes_at_blank_and_last_slot_wraps_to_first_blank(self):
         actual = run_js(self.setup_game + """
             typeWord('SH');

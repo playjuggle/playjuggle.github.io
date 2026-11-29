@@ -548,6 +548,16 @@ function getShareUrl() {
   return window.location.origin + window.location.pathname + '?date=' + todayKey();
 }
 
+function getShareText(time) {
+  const playedDate = todayKey();
+  const number = Object.keys(PUZZLES).filter(date => date <= playedDate).length;
+  const result = [`Juggle #${number}`];
+  const theme = S.puzzle.theme;
+  if (!theme.toUpperCase().replace(/[^A-Z]/g, '').includes(S.final.answer)) result.push(theme);
+  if (!Timer.hidden) result.push(time);
+  return [result.join(' · '), getShareUrl()].filter(Boolean).join('\n');
+}
+
 function init() {
   validatePuzzles();
   S.puzzleDate = getActivePuzzleDate();
@@ -1632,14 +1642,8 @@ function showCompletion() {
   const { earnedThisSession } = checkAndUnlockAchievements();
   const time      = Timer.format();
   const tags = S.hardMode ? ['Hard mode'] : [];
-  const url = getShareUrl();
-  const shareLines = ['Juggle · ' + todayDisplayDate()];
-  if (!S.puzzle.theme.toUpperCase().replace(/[^A-Z]/g, '').includes(S.final.answer)) shareLines.push(S.puzzle.theme);
   const hintText = S.hintsUsed ? S.hintsUsed + (S.hintsUsed === 1 ? ' hint' : ' hints') : 'No hints';
-  shareLines.push(['5 words + final', hintText, ...tags, ...(Timer.hidden ? [] : [time])].join(' · '));
-  shareLines.push('Can you find the final word?');
-  if (url) shareLines.push(url);
-  const shareText = shareLines.join('\n');
+  const shareText = getShareText(time);
 
   const achSection = earnedThisSession.length ? `
     <div id="completion-achievements">

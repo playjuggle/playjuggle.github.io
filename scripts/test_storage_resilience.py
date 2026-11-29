@@ -141,7 +141,7 @@ def run_js(body):
             command = [runtime[1], "-l", "JavaScript", path]
         result = subprocess.run(
             command,
-            capture_output=True, text=True, timeout=30,
+            capture_output=True, encoding="utf-8", timeout=30,
         )
     finally:
         Path(path).unlink(missing_ok=True)
