@@ -81,8 +81,8 @@ button,
   text-align: center;
 }
 
-/* Pre-game logo */
-#pregame-brand {
+/* Daily wordmark */
+#pregame-brand, #completion-brand {
   font-size: 2.4rem;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -951,7 +951,7 @@ header {
   background: var(--bg);
   border: 2px solid var(--black);
   border-radius: 14px;
-  padding: 36px 32px 28px;
+  padding: calc(24px + 1rem) 32px 28px;
   width: min(340px, 90vw);
   text-align: center;
   display: flex;
@@ -961,17 +961,16 @@ header {
   cursor: default;
 }
 
-#completion-theme {
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--grey-dk);
+#completion-brand {
+  font-size: min(2.4rem, 12vw, 44px);
 }
 
-#completion-answer {
-  font-size: 2.4rem;
-  font-weight: 900;
-  letter-spacing: 0.06em;
+#completion-theme {
+  max-width: 100%;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 #completion-tags {

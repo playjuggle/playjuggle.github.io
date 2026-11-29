@@ -548,10 +548,13 @@ function getShareUrl() {
   return window.location.origin + window.location.pathname + '?date=' + todayKey();
 }
 
-function getShareText(time) {
+function getPuzzleNumber() {
   const playedDate = todayKey();
-  const number = Object.keys(PUZZLES).filter(date => date <= playedDate).length;
-  const result = [`Juggle #${number}`];
+  return Object.keys(PUZZLES).filter(date => date <= playedDate).length;
+}
+
+function getShareText(time) {
+  const result = [`Juggle #${getPuzzleNumber()}`];
   const theme = S.puzzle.theme;
   if (!theme.toUpperCase().replace(/[^A-Z]/g, '').includes(S.final.answer)) result.push(theme);
   if (!Timer.hidden) result.push(time);
@@ -1486,7 +1489,6 @@ function solveWord(isFinal) {
   } else {
     renderSlots(5);
     renderBank();
-    announce('Final word solved. ' + ws.answer + '.');
     Timer.pause();
     saveState();
     trackEvent('finish', {
@@ -1659,13 +1661,14 @@ function showCompletion() {
 
   const overlay = document.createElement('dialog');
   overlay.id = 'completion';
-  overlay.setAttribute('aria-labelledby', 'completion-answer');
+  overlay.setAttribute('aria-labelledby', 'completion-theme');
+  overlay.setAttribute('aria-describedby', 'completion-detail');
   overlay.innerHTML = `
     <div id="completion-card">
       <button class="modal-close" id="completion-close" aria-label="Close results">✕</button>
-      <div id="completion-theme">${S.puzzle.theme}</div>
-      <h2 id="completion-answer">${S.final.answer}</h2>
-      <div class="result-detail">Final word solved · ${hintText}${Timer.hidden ? '' : ' · ' + time}</div>
+      <div id="completion-brand" role="img" aria-label="Juggle">${document.getElementById('pregame-brand').innerHTML}</div>
+      <h2 id="completion-theme"></h2>
+      <div id="completion-detail" class="result-detail">Puzzle #${getPuzzleNumber()} · ${hintText}${Timer.hidden ? '' : ' · ' + time}</div>
       <div id="completion-tags">
         ${tags.map(t => `<span class="ctag">${t}</span>`).join('')}
       </div>
@@ -1683,6 +1686,7 @@ function showCompletion() {
       </div>
     </div>
   `;
+  overlay.querySelector('#completion-theme').textContent = S.puzzle.theme;
   document.body.appendChild(overlay);
 
   overlay.showModal();
