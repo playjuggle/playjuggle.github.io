@@ -15,6 +15,30 @@ class PlayerFlowTests(unittest.TestCase):
         }
     """
 
+    def test_switching_rows_resumes_at_blank_and_last_slot_wraps_to_first_blank(self):
+        actual = run_js(self.setup_game + """
+            typeWord('SH');
+            selectWord(1);
+            typeWord('TOW');
+            selectWord(0);
+            const resume = S.cursor;
+            onSlotClick(0, 5); typeWord('S');
+            const wrap = S.cursor;
+            typeWord('EET');
+            JSON.stringify({resume, wrap, solved:S.words[0].solved, active:S.activeWord,
+                            nextCursor:S.cursor, kept:S.words[1].guess.join('')});
+        """)
+        self.assertEqual(actual, dict(resume=2, wrap=2, solved=True, active=1, nextCursor=3, kept='TOW'))
+
+    def test_backspace_after_wrapping_deletes_the_last_tile(self):
+        actual = run_js(self.setup_game + """
+            onSlotClick(0, 5); typeWord('S');
+            const wrap = S.cursor;
+            doBackspace();
+            JSON.stringify([wrap, S.cursor, S.words[0].guess.join('')]);
+        """)
+        self.assertEqual(actual, [0, 5, ''])
+
     def test_alternate_locks_only_right_positions_then_advances_on_last_letter(self):
         actual = run_js(self.setup_game + """
             typeWord('SHEETS');
@@ -100,3 +124,13 @@ class EditorialTests(unittest.TestCase):
         self.assertIn('plural-review', self.rules('At Dawn', row.replace('ZEBRAS','ORATOR')))
         self.assertNotIn('plural-review', self.rules('At Dawn', row.replace('ZEBRAS','ORATOR').replace('LARVAE','POTTER')))
         self.assertNotIn('plural-review', self.rules('At Dawn', row, '2026-11-04'))
+
+    def test_past_forms_including_final_and_historical_cutoff(self):
+        row = 'PADDED, CAUGHT, STATUE, STRING, SEABED, THROWN'
+        for word in ('PADDED', 'CAUGHT', 'THROWN'):
+            only = ', '.join(w if w == word else 'FABRIC' for w in row.split(', '))
+            self.assertIn('past-form', self.rules('Example', only, '2026-12-15'))
+            self.assertNotIn('past-form', self.rules('Example', only, '2026-12-14'))
+        base = 'EXCEED, SEABED, GROUND, SACRED, SOURCE, SIGNAL'
+        self.assertNotIn('past-form', self.rules('Example', base, '2026-12-15'))
+        self.assertIn('editorial-vocabulary', self.rules('Example', base.replace('SOURCE', 'MAILER'), '2026-12-15'))

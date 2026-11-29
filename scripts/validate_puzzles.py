@@ -26,6 +26,17 @@ ANSWER_RE = re.compile(r"^[A-Z]{6}$")
 # Earlier dates are published history. New entries also receive editorial review
 # for meaning, including mass nouns and identical singular/plural spellings.
 SINGULAR_POLICY_START = date(2026, 11, 5)
+# The last schedule published before the November 29 playtest ends December 14.
+# Candidate batches are always checked, even when previewed for earlier dates.
+WORD_FORM_POLICY_START = date(2026, 12, 15)
+BASE_WORDS_ENDING_ED = frozenset("EXCEED HOTBED INDEED SACRED SCREED SEABED".split())
+IRREGULAR_PAST_FORMS = frozenset("""
+    ARISEN AWOKEN BEATEN BECAME BEFELL BEHELD BIDDEN BITTEN BOUGHT
+    BROKEN CAUGHT CHOSEN DRIVEN FALLEN FOUGHT FORGOT FROZEN GOTTEN HIDDEN
+    OUTDID OUTRAN PROVEN RESOLD RETOLD RETOOK REWORE REWORN SHAKEN SHRANK
+    SHRUNK SOUGHT SPOKEN SPRANG SPRUNG STOLEN STRODE STRUCK STRUNG SUNKEN
+    TAUGHT THROWN UNDONE UNMADE UNSEEN UPHELD
+""".split())
 REVIEWED_S_ENDINGS = frozenset('''
     ABACUS ACCESS ACROSS ALWAYS BYPASS CACTUS CAMPUS CANVAS CENSUS CHORUS
     CIRCUS CITRUS CORPUS COSMOS CRISIS DISCUS DURESS EGRESS EXCESS FAMOUS
@@ -319,7 +330,7 @@ def _parse_row_markers(raw_item):
     return answer, bonus_indices, grammar_ok
 
 
-def validate(publishing_range, entries):
+def validate(publishing_range, entries, *, candidate=False):
     diags = []
 
     if not isinstance(entries, list):
@@ -512,11 +523,18 @@ def validate(publishing_range, entries):
                                   loc_date, loc_theme))
 
         valid_answers = [a for a in primary_answers if a is not None]
-        if e["date_obj"] and e["date_obj"] >= SINGULAR_POLICY_START:
+        if candidate or (e["date_obj"] and e["date_obj"] >= SINGULAR_POLICY_START):
             if final_ok and final_word in re.sub(r"[^A-Z]", "", loc_theme.upper()):
                 diags.append(err("final-in-theme", f"Theme spells out the final word {final_word}",
                                   loc_date, loc_theme))
             for word in valid_answers + ([final_word] if final_ok else []):
+                if candidate or e["date_obj"] >= WORD_FORM_POLICY_START:
+                    if word in IRREGULAR_PAST_FORMS or (word.endswith("ED") and word not in BASE_WORDS_ENDING_ED):
+                        diags.append(err("past-form", f"{word}: use a base form or choose another answer.",
+                                         loc_date, loc_theme))
+                    if word == "MAILER":
+                        diags.append(err("editorial-vocabulary", "MAILER was rejected in player review.",
+                                         loc_date, loc_theme))
                 if word in IRREGULAR_PLURALS or (word.endswith("S") and word not in REVIEWED_S_ENDINGS):
                     diags.append(err("plural-review", f"{word}: plural answers are forbidden. "
                                      "For a singular S-ending word, verify its sense and record it "

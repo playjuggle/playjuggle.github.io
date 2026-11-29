@@ -31,7 +31,7 @@ import validate_puzzles as vp  # noqa: E402
 # from the live puzzles.js content used as LIVE_ENTRIES below.
 ROW_SEA = "MU*SSEL, OYSTER*, TRENC*H*, MARLI*N, SPON*GE, URCHIN"
 ROW_COLOR = "PUR*PLE, IN*DIG*O, YELLO*W, MA*ROON, VIOLE*T, ORANGE"
-ROW_DESERT = "CANYON*, DESERT*, NOMADS*, SAFARI*, VOYAG*E*, SIGNET"
+ROW_DESERT = "CANYON*, DESERT*, S*UNSET, SAFARI*, VOYAG*E*, SIGNET"
 
 LIVE_HEADER = "// live-header-marker unique-12345\n// second header line\n\n"
 LIVE_TRAILER = "\n// live-trailer-marker unique-67890\n"
@@ -192,6 +192,17 @@ class AppendOnlyBoundaryTests(BatchWorkflowTestCase):
 
 
 class UnderlyingValidatorErrorTests(BatchWorkflowTestCase):
+    def test_new_candidate_cannot_bypass_word_form_review_by_using_an_old_date(self):
+        row = ROW_DESERT.replace("S*UNSET", "S*OAKED")
+        batch = self.write_batch(build_batch_json(
+            "2026-06-18", "2026-06-18",
+            [{"date": "2026-06-18", "theme": "Test", "row": row}]))
+        for command in ("check", "apply"):
+            code, output = self.run_cli(command, str(batch), "--target", str(self.target))
+            self.assertNotEqual(code, 0)
+            self.assertIn("past-form", output)
+            self.assertTargetUnchanged()
+
     def test_representative_validator_error_wrong_marker_count(self):
         bad_row = ROW_DESERT.replace("CANYON*", "CANYON")  # drop one marker
         batch = self.write_batch(build_batch_json(

@@ -3,6 +3,12 @@
 Newest first. Read the latest applicable decision before starting work.
 Each entry is an executive decision and is binding until a later entry supersedes it.
 
+## 2026-11-29 — Player feedback on the shipping puzzle
+
+Use familiar words in their ordinary sense. Reject plural answers, past-tense forms, and participles used to make a word fit. Every answer must have a direct and recognizable link to a theme people would actually name. The final should reward solving the five primaries. Review every answer individually.
+
+Use the active underline, solved rows, and revealed letters to show progress. Keep row numbers, solve narration, and final-letter counts off the visible board. Emaad approved publishing the revised board and editorial rules while preserving the published puzzles.
+
 ## 2026-11-29 — Retire unattended operation
 
 Emaad turned off the shared OpenClaw setup for Juggle and Sugarcore, including automatic coding, puzzle refills, Sugarcore Git backups, and Telegram reports and commands. Future work starts on request. Puzzle batches use the manual publishing procedure in `puzzle-batches/README.md`. A commit or push requires explicit approval, including a routine content release. This supersedes both October 3 unattended publishing decisions. The editorial standards and protections for published puzzles still apply.

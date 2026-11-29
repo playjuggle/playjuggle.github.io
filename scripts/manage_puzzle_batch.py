@@ -199,7 +199,7 @@ def evaluate_batch(batch_path, target_path):
 
     candidate_range = {"start": batch["start"], "end": batch["end"]}
     candidate_entries = batch["entries"]
-    diags.extend(vp.validate(candidate_range, candidate_entries))
+    diags.extend(vp.validate(candidate_range, candidate_entries, candidate=True))
 
     live_text, live_range, live_entries, live_diags = _load_live(target_path)
     diags.extend(live_diags)

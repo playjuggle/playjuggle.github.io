@@ -737,6 +737,7 @@ function buildBoard() {
   board.innerHTML = '';
   for (let i = 0; i < 5; i++) board.appendChild(makePrimaryRow(i));
   board.appendChild(makeFinalRow());
+  renderFinalPrompt();
 }
 
 function makePrimaryRow(idx) {
@@ -745,7 +746,6 @@ function makePrimaryRow(idx) {
   const row = document.createElement('div');
   row.className = 'word-row';
   row.id = `row-${idx}`;
-  row.dataset.wordLabel = 'Word ' + (idx + 1) + ' of 5';
 
   const prompt = document.createElement('div');
   prompt.className = 'prompt';
@@ -779,11 +779,7 @@ function makeFinalRow() {
   const prompt = document.createElement('div');
   prompt.className = 'prompt';
   prompt.id = 'final-prompt';
-  prompt.innerHTML = finalPromptHTML(Array(6).fill(null));
-  const progress = document.createElement('div');
-  progress.id = 'final-progress';
-  progress.textContent = 'Final word · 0 of 6 letters';
-  row.appendChild(progress);
+  prompt.setAttribute('role', 'img');
 
   const slots = document.createElement('div');
   slots.className = 'slots';
@@ -857,8 +853,8 @@ function renderFinalPrompt(newSlots = []) {
   const el = document.getElementById('final-prompt');
   if (!el) return;
   el.innerHTML = finalPromptHTML(S.final.bonusLetters, newSlots);
-  const count = S.final.bonusLetters.filter(Boolean).length;
-  document.getElementById('final-progress').textContent = 'Final word · ' + count + ' of 6 letters';
+  const collected = S.final.bonusLetters.filter(Boolean);
+  el.setAttribute('aria-label', collected.length ? 'Final letters: ' + collected.join(', ') : 'No final letters collected');
 }
 
 // ─── Slot rendering ───────────────────────────────────────────────────────────
@@ -912,7 +908,7 @@ function giveHint() {
   ws.bankSlots[idx] = null; // confirmed by hint; bank tile freed back to confirmedRem pool
   ws.guess[idx]     = ws.answer[idx];
   ws.confirmed[idx] = true;
-  S.cursor = firstOpenSlot(ws);
+  S.cursor = firstBlankSlot(ws);
   S.hintsUsed++;
   if (ws.guess.every(Boolean)) { handleSubmit(); return; }
   renderSlots(S.activeWord);
@@ -934,6 +930,7 @@ function renderBank() {
 
   const isFinal = S.activeWord === 5;
   const ws      = isFinal ? S.final : S.words[S.activeWord];
+  bank.setAttribute('aria-label', isFinal ? 'Final word letters' : 'Letters for word ' + (S.activeWord + 1));
 
   // Build the full letter list in fixed display order, tagging each as
   // confirmed (hint-placed) or available. Confirmed tiles stay in place
@@ -1002,10 +999,6 @@ function renderBank() {
     const target = bank.children[focusIndex];
     (target && !target.disabled ? target : document.getElementById('board')).focus({ preventScroll: true });
   }
-  const rowName = S.activeWord === 5 ? 'Final word' : 'Word ' + (S.activeWord + 1) + ' of 5';
-  document.getElementById('active-label').textContent = rowName;
-  const firstMove = !S.words.some(w => w.solved || w.guess.some(Boolean)) && !S.wrongGuesses && !S.invalidAttempts;
-  document.getElementById('move-tip').hidden = !firstMove;
 }
 
 function shuffleBank() {
@@ -1093,12 +1086,14 @@ function doBackspace() {
     ws.guess[S.cursor]     = null;
     ws.bankSlots[S.cursor] = null;
   } else {
-    let prev = S.cursor - 1;
-    while (prev >= 0 && ws.confirmed[prev]) prev--;
-    if (prev >= 0) {
-      ws.guess[prev]     = null;
-      ws.bankSlots[prev] = null;
-      S.cursor = prev;
+    for (let offset = 1; offset < ws.guess.length; offset++) {
+      const prev = (S.cursor - offset + ws.guess.length) % ws.guess.length;
+      if (ws.guess[prev] !== null && !ws.confirmed[prev]) {
+        ws.guess[prev] = null;
+        ws.bankSlots[prev] = null;
+        S.cursor = prev;
+        break;
+      }
     }
   }
   renderSlots(S.activeWord);
@@ -1107,7 +1102,6 @@ function doBackspace() {
 }
 
 function renderJuggleTiles() {
-  document.getElementById('input-guide').hidden = true;
   clearTimeout(_hintTimer);
   _hintTimer = null;
   const hintBtn = document.getElementById('hint-btn');
@@ -1115,6 +1109,7 @@ function renderJuggleTiles() {
 
   const bank = document.getElementById('bank');
   bank.innerHTML = '';
+  bank.setAttribute('aria-label', 'Juggle');
   const colors = getDailyColors();
   'JUGGLE'.split('').forEach((ch, i) => {
     const tile = document.createElement('div');
@@ -1261,7 +1256,7 @@ function advanceCursor() {
   const ws = S.activeWord === 5 ? S.final : S.words[S.activeWord];
   let next = S.cursor + 1;
   while (next < 6 && (ws.confirmed[next] || ws.guess[next] !== null)) next++;
-  if (next < 6) S.cursor = next;
+  S.cursor = next < 6 ? next : firstBlankSlot(ws);
 }
 
 function moveCursorLR(dir) {
@@ -1294,7 +1289,7 @@ function selectWordAt(idx, preferredCursor) {
 
   S.cursor = (preferredCursor !== undefined && !ws.confirmed[preferredCursor])
     ? preferredCursor
-    : firstOpenSlot(ws);
+    : firstBlankSlot(ws);
 
   document.querySelectorAll('.word-row').forEach(r => r.classList.remove('active'));
   S.activeWord = idx;
@@ -1399,9 +1394,7 @@ function shiftWord(dir) {
   while (idx >= 0 && idx <= 4 && (S.words[idx]?.solved || isHardLocked(idx))) idx += dir;
   if (idx < 0 || idx > 5) return;
   if (idx === 5 && !allPrimaryDone()) return;
-  const ws = idx === 5 ? S.final : S.words[idx];
-  const cursor = ws.guess.some(g => g !== null) ? firstBlankSlot(ws) : undefined;
-  selectWordAt(idx, cursor);
+  selectWord(idx);
 }
 
 // ─── Submit ───────────────────────────────────────────────────────────────────
@@ -1477,8 +1470,7 @@ function solveWord(isFinal) {
         setActive(next);
       }
     }
-    announce(ws.answer + ' solved. ' + document.getElementById('final-progress').textContent +
-      '. ' + document.getElementById('active-label').textContent + ' ready.');
+    announce(ws.answer + ' solved. ' + (S.activeWord === 5 ? 'Final word selected.' : 'Word ' + (S.activeWord + 1) + ' selected.'));
   } else {
     renderSlots(5);
     renderBank();

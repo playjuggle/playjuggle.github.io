@@ -1,5 +1,9 @@
 # Juggle Current State
 
+## Board and editorial review · November 29, 2026
+
+The board uses the row underline, solved letters, and collected letters for visible feedback. Returning to a partially filled row selects the next blank. The new word-by-word editorial review applies to new candidates. The [review of November 29 through December 14](juggle-autonomy/REVIEW-2026-11-29.md) records why the published content needs work. Replacements require separate approval.
+
 ## Manual operation · November 29, 2026
 
 The player and editorial release at `a80fce7` is live on GitHub Pages. All 74 scheduled puzzles validated cleanly. The last scheduled date is December 14, 2026. The first open date is December 15. Until another batch ships, later dates display the latest published puzzle as an archive entry.

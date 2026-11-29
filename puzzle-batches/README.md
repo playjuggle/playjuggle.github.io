@@ -89,8 +89,8 @@ passes are free of `ERROR` diagnostics, atomically rewrites the target:
 
 GitHub Pages serves each dated puzzle even when the maintainer's computer is off. A person can prepare and release a batch with Python 3, Node.js for the game tests, and Git. Run the commands from the repository root. On Windows, use `py -3` or the path to a Python 3 executable in place of `python3`.
 
-1. Read [the editorial standard](../juggle-autonomy/PUZZLE_QUALITY_STANDARD.md). Copy `template.json` to `puzzle-batches/candidate-START-to-END.json`, substituting actual dates. Begin the day after the current range ends. Record the weakest word and why it stays, and the connection to the final, for each date in `puzzle-batches/QC-START-to-END.md`.
-2. Check the candidate's answers and themes for reuse within the batch, in the live schedule, and in `puzzle-batches/approved-live-puzzles-2026-06-17.js`. Ignore marker asterisks when comparing words. Review singular usage and title spoilers for every entry.
+1. Read [the editorial standard](../juggle-autonomy/PUZZLE_QUALITY_STANDARD.md). For each date, draft the natural title and its obvious associations before considering length. In `puzzle-batches/QC-START-to-END.md`, record each of the six words in its intended sense, assess its form, familiarity, and direct connection, and identify the weakest word and its everyday alternative. Record the payoff and a plausible competing final. Replace a failed word or set the puzzle aside.
+2. Copy `puzzle-batches/template.json` to `puzzle-batches/candidate-START-to-END.json`, substituting actual dates. Begin the day after the current range ends. Check the words and themes for reuse within the batch, the live schedule, and `puzzle-batches/approved-live-puzzles-2026-06-17.js`. Ignore marker asterisks for this check. Cover the final and check the title for spoilers before marking letters.
 3. Run the `check` and `apply` commands above with the candidate's path. Resolve batch errors and warnings before release. Then run the checks below. Confirm all tests run with Node.js available.
 
 ```sh

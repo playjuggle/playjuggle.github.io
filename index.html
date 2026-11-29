@@ -141,10 +141,9 @@
     <div id="board" tabindex="-1" aria-label="Puzzle board"></div>
 
     <div id="bank-area">
-      <div id="input-guide"><strong id="active-label"></strong><span id="move-tip">Tap or type the letters</span></div>
-      <div id="play-status" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="play-status" class="sr-only" role="status" aria-atomic="true"></div>
       <button id="hint-btn" class="hidden">Reveal Letter</button>
-      <div id="bank" role="group" aria-labelledby="active-label"></div>
+      <div id="bank" role="group" aria-label="Letter bank"></div>
       <button id="view-results-btn" class="hidden">View Results</button>
     </div>
 
