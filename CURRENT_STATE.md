@@ -1,5 +1,9 @@
 # Juggle Current State
 
+## Speed-game playtest · November 29, 2026
+
+Emaad could not get a first word in Stone Carving. The approved replacement is School Supplies. The game uses its usual letter scrambles. The [editorial standard](juggle-autonomy/PUZZLE_QUALITY_STANDARD.md) now starts from a whole-game target of under one minute, including input. The [backlog](juggle-autonomy/WORKING_BACKLOG.md) records the next scheduled topics to revisit.
+
 ## Board and editorial review · November 29, 2026
 
 The board uses the row underline, solved letters, and collected letters for visible feedback. Typing keeps the active slot marked and Tab focus remains visible on controls. Returning to a partially filled row selects the next blank. The November 29 through December 14 puzzles were replaced with Emaad's approval. The [editorial record](puzzle-batches/QC-corrections-2026-11-29-to-2026-12-14.md) explains the new answers and older word choices. December 15 remains the first open date.

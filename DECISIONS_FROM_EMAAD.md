@@ -3,6 +3,10 @@
 Newest first. Read the latest applicable decision before starting work.
 Each entry is an executive decision and is binding until a later entry supersedes it.
 
+## 2026-11-29 — Everyday topics for a speed game
+
+Juggle is intended to take under a minute with a reasonable amount of thinking. Choose common topics and answers a player is likely to think of while looking at the letters. Keep the current scrambling and Shuffle behavior. Emaad approved publishing School Supplies for November 29 and the revised editorial standard after validation.
+
 ## 2026-11-29 — Correct the 16 reviewed puzzles
 
 Emaad approved replacing November 29 through December 14 and publishing the corrections and typing-outline fix after validation. An older word may return in these rewrites when it earns its place. An existing save for a corrected puzzle restarts when reopened. The [correction review](puzzle-batches/QC-corrections-2026-11-29-to-2026-12-14.md) records the reasons and individual word choices.

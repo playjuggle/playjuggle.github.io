@@ -2,6 +2,14 @@
 
 Read this before authoring or reviewing a puzzle. A candidate needs six answers a player will be pleased to recognize. A legal anagram establishes only that the puzzle works mechanically.
 
+## Design for a minute of play
+
+The whole game should fit comfortably into a spare minute, including all 36 letter entries. Give the player a subject they can picture immediately. Before seeing the letters, could someone name several of these exact things just from the title? Check the opening row in the game's actual display order. Give that spot to one of the first words a player would say. Apply the same test to the last primary, since one obscure word can strand the whole board.
+
+Knowing a word once the answer is shown is a lower bar than thinking of it in time. In *Stone Carving*, a player might know what a mallet is yet never think of one when looking at those six letters. In *School Supplies*, a pencil is something people name unprompted. Let familiarity carry the pace. Preserve the usual scramble, and give the player a final they can associate with what they just solved.
+
+When a fresh player is available, give them the real dated board with answers covered. Time from Play to the final, note where they first stall or need a hint, and record their actual words afterward. One prolonged stall deserves another look even if the other rows were quick. A solve with the answer key checks the game mechanics. Leave the human solve time unmeasured until someone plays blind.
+
 ## Start with the theme
 
 Choose a familiar activity, place, occasion, or idea that people already have a name for. Say the title aloud as if suggesting it to a friend. With the answers covered, write down what immediately comes to mind. This list may contain words of any length. It provides a check on how far the six-letter restriction is pulling the puzzle from ordinary language. Then cover the title. If the whole set could fit three unrelated themes, the theme needs a clearer identity.

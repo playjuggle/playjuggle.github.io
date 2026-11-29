@@ -10,6 +10,7 @@ The present vanilla static-site architecture is an implementation fact, not the 
 
 ## Product principles
 
+- **Juggle is a speed game.** Aim for a complete daily puzzle in under a minute, including entering the answers. Choose topics players know firsthand and words they can call to mind as soon as they see the theme.
 - **Puzzle quality is the product.** Engineering, analytics, badges, sharing, and tooling support the puzzle experience rather than becoming the experience.
 - **Daily trust matters.** The date shown, puzzle served, saved state, streak/completion behavior, and published schedule should agree. Silent fallback, duplicate-date overwrite, malformed content, or preview side effects are product defects when they can mislead players or operators.
 - **Interaction should be obvious and low-friction.** Tile placement, swapping, cursor state, submission, hints, final-letter revelation, hard mode, sharing, and error feedback should feel deliberate on touch and mouse without unnecessary animation or visual noise.

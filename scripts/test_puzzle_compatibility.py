@@ -384,6 +384,7 @@ class LivePuzzleDatasetValidationTests(unittest.TestCase):
             if word in archived_words
         }
         self.assertEqual(reused, {
+            ("2026-11-29", "PENCIL"), ("2026-11-29", "ERASER"), ("2026-11-29", "MARKER"),
             ("2026-12-03", "ACTION"), ("2026-12-07", "ENGINE"),
             ("2026-12-09", "BASKET"), ("2026-12-09", "FOREST"),
             ("2026-12-11", "FLOWER"), ("2026-12-12", "PEPPER"),

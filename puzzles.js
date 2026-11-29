@@ -80,7 +80,7 @@ const PUZZLE_ENTRIES = [
   { "date": "2026-12-02", "theme": "Plug It In", "row": "VACU*UM, ROUT*ER, STEREO*, KET*TL*E, HE*ATER, OUTLET" },
   { "date": "2026-12-01", "theme": "Taste Test", "row": "BIT*TER, SAVO*RY, SU*G*ARY, LEMON*Y, SAMPLE*, TONGUE" },
   { "date": "2026-11-30", "theme": "Making a Suit", "row": "T*HREA*D, CO*LLAR*, NEEDL*E, SLEEVE, LINI*NG, TAILOR" },
-  { "date": "2026-11-29", "theme": "Stone Carving", "row": "MA*RBLE, CHIS*E*L, MALLET*, FIGU*RE, ART*IST, STATUE" },
+  { "date": "2026-11-29", "theme": "School Supplies", "row": "BINDE*R, FO*L*DER, ERASER*, MARK*ER, PENC*IL, LOCKER" },
   { "date": "2026-11-28", "theme": "Learning by Heart", "row": "RE*CITE, REPLAY*, COM*M*IT, R*ETAIN, FO*RGET, MEMORY" },
   { "date": "2026-11-27", "theme": "Drawing a Bow", "row": "A*RCHER, QUIVE*R, AIMING*, ST*R*UNG, CENT*ER, TARGET" },
   { "date": "2026-11-26", "theme": "A Dancer on Pointe", "row": "POINT*E*, A*RCHED, GL*IDED, L*IFTED, RIB*BON, BALLET" },
