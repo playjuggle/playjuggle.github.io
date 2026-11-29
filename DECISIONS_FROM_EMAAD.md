@@ -3,6 +3,10 @@
 Newest first. Read the latest applicable decision before starting work.
 Each entry is an executive decision and is binding until a later entry supersedes it.
 
+## 2026-11-29 — Correct the 16 reviewed puzzles
+
+Emaad approved replacing November 29 through December 14 and publishing the corrections and typing-outline fix after validation. An older word may return in these rewrites when it earns its place. An existing save for a corrected puzzle restarts when reopened. The [correction review](puzzle-batches/QC-corrections-2026-11-29-to-2026-12-14.md) records the reasons and individual word choices.
+
 ## 2026-11-29 — Player feedback on the shipping puzzle
 
 Use familiar words in their ordinary sense. Reject plural answers, past-tense forms, and participles used to make a word fit. Every answer must have a direct and recognizable link to a theme people would actually name. The final should reward solving the five primaries. Review every answer individually.

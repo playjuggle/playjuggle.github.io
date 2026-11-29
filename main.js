@@ -269,13 +269,15 @@ function puzzleStorageKey() {
   return `juggle_puzzle_${todayKey()}`;
 }
 
-// Dates where a fingerprint-less legacy save is known to be stale after the
-// 2026-09-15 historical archive remediation (marker repairs, duplicate-content
-// replacements, and previously-undeclared dates newly filled in).
+// A save without a fingerprint cannot identify which edition of these puzzles was played.
 const LEGACY_INCOMPATIBLE_DATES = new Set([
   '2026-05-27', '2026-05-28', '2026-05-29', '2026-05-31',
   '2026-06-02', '2026-06-03', '2026-06-11', '2026-06-12',
   '2026-06-13', '2026-06-14', '2026-06-15', '2026-06-16',
+  '2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02',
+  '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06',
+  '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10',
+  '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14',
 ]);
 
 // Deterministic, dependency-free signature of the effective parsed puzzle

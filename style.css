@@ -1220,6 +1220,8 @@ dialog.modal:not([open]), dialog#completion:not([open]) { display: none; }
 .tile, #timer-display { font-family: inherit; }
 #timer-display { background: transparent; border: 0; }
 :focus-visible { outline: 2px solid #395662; outline-offset: 2px; }
+/* Typing is routed through the board. Its active slot already marks the cursor. */
+#board:focus { outline: none; }
 .toggle-track input:focus-visible + .toggle-thumb { outline: 2px solid #395662; outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .result-detail { font-size: .85rem; margin: 4px 0 8px; }

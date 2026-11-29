@@ -32,12 +32,15 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate_puzzles as vp  # noqa: E402
 
-# The 12 dates the implementation handoff approved as incompatible for a
-# fingerprint-less (legacy) save, per HISTORICAL_PUZZLE_REMEDIATION_PLAN.md §8.
+# Historical archive repairs and the November 29 editorial replacements.
 EXPECTED_LEGACY_INCOMPATIBLE_DATES = sorted([
     "2026-05-27", "2026-05-28", "2026-05-29", "2026-05-31",
     "2026-06-02", "2026-06-03", "2026-06-11", "2026-06-12",
     "2026-06-13", "2026-06-14", "2026-06-15", "2026-06-16",
+    "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02",
+    "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06",
+    "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10",
+    "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14",
 ])
 
 GLOBAL_KEYS = [
@@ -152,13 +155,9 @@ def run_js(body):
 @unittest.skipUnless(_js_runtime(), "Node.js or osascript (JavaScriptCore) is not available on this platform")
 class PuzzleCompatibilityTests(unittest.TestCase):
 
-    def test_legacy_incompatible_dates_are_the_exact_approved_twelve(self):
-        result = run_js(
-            "JSON.stringify({ dates: Array.from(LEGACY_INCOMPATIBLE_DATES).sort(), "
-            "size: LEGACY_INCOMPATIBLE_DATES.size });"
-        )
-        self.assertEqual(result["size"], 12)
-        self.assertEqual(result["dates"], EXPECTED_LEGACY_INCOMPATIBLE_DATES)
+    def test_legacy_incompatible_dates_are_the_exact_approved_dates(self):
+        result = run_js("JSON.stringify(Array.from(LEGACY_INCOMPATIBLE_DATES).sort());")
+        self.assertEqual(result, EXPECTED_LEGACY_INCOMPATIBLE_DATES)
 
     def test_matching_fingerprint_loads_normally(self):
         result = run_js(
@@ -353,9 +352,9 @@ class PuzzleCompatibilityTests(unittest.TestCase):
 
 
 class LivePuzzleDatasetValidationTests(unittest.TestCase):
-    """Confirms the new live schedule excludes retired archive content."""
+    """Validate the schedule and the date-specific editorial exceptions."""
 
-    def test_live_dataset_extends_original_schedule_with_no_archive_reuse(self):
+    def test_live_dataset_extends_original_schedule_with_only_approved_archive_reuse(self):
         publishing_range, entries, diags = vp.load_source(REPO_ROOT / "puzzles.js")
         self.assertIsNotNone(entries)
         self.assertGreaterEqual(len(entries), 21)
@@ -377,12 +376,28 @@ class LivePuzzleDatasetValidationTests(unittest.TestCase):
             for entry in archived for token in entry["row"].split(",")
         }
         live_themes = {entry["theme"].casefold() for entry in entries}
-        live_words = {
-            token.strip().replace("*", "").upper()
-            for entry in entries for token in entry["row"].split(",")
-        }
         self.assertTrue(live_themes.isdisjoint(archived_themes))
-        self.assertTrue(live_words.isdisjoint(archived_words))
+        reused = {
+            (entry["date"], word)
+            for entry in entries
+            for word in entry["row"].upper().replace("*", "").replace(" ", "").split(",")
+            if word in archived_words
+        }
+        self.assertEqual(reused, {
+            ("2026-12-03", "ACTION"), ("2026-12-07", "ENGINE"),
+            ("2026-12-09", "BASKET"), ("2026-12-09", "FOREST"),
+            ("2026-12-11", "FLOWER"), ("2026-12-12", "PEPPER"),
+        })
+
+    def test_november_29_replacements_pass_candidate_rules_and_use_96_distinct_words(self):
+        _, entries, diagnostics = vp.load_source(REPO_ROOT / "puzzles.js")
+        self.assertEqual(diagnostics, [])
+        start, end = "2026-11-29", "2026-12-14"
+        batch = [e for e in entries if start <= e["date"] <= end]
+        self.assertEqual(len(batch), 16)
+        self.assertEqual(vp.validate({"start": start, "end": end}, batch, candidate=True), [])
+        answers = {word.strip() for e in batch for word in e["row"].replace("*", "").split(",")}
+        self.assertEqual(len(answers), 96)
 
 
 if __name__ == "__main__":

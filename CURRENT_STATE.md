@@ -2,7 +2,7 @@
 
 ## Board and editorial review · November 29, 2026
 
-The board uses the row underline, solved letters, and collected letters for visible feedback. Returning to a partially filled row selects the next blank. The new word-by-word editorial review applies to new candidates. The [review of November 29 through December 14](juggle-autonomy/REVIEW-2026-11-29.md) records why the published content needs work. Replacements require separate approval.
+The board uses the row underline, solved letters, and collected letters for visible feedback. Typing keeps the active slot marked and Tab focus remains visible on controls. Returning to a partially filled row selects the next blank. The November 29 through December 14 puzzles were replaced with Emaad's approval. The [editorial record](puzzle-batches/QC-corrections-2026-11-29-to-2026-12-14.md) explains the new answers and older word choices. December 15 remains the first open date.
 
 ## Manual operation · November 29, 2026
 

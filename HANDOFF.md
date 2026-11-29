@@ -1,21 +1,14 @@
-# Word choice and out-of-order play
+# Correct the typing outline and the November 29–December 14 puzzles
 
-The November 29 playtest identified two failures. The shipping puzzle used inflections and loose associations, and selecting or solving rows added text that repeated the board. The previous editorial record even defended WEIGHT while overlooking MAILER, STRING, PADDED, and PACKED.
+Emaad requested corrections to the board outline and to the shipping puzzle and 15 entries held in the November 29 calendar review. Those published dates may be replaced. Emaad approved occasional older words to improve the puzzles and approved a commit and push after validation. Preserve the calendar range and every other puzzle.
 
-## Scope
+Reproduce the focus outline after the first keyboard entry. Suppress it on the board focus target and keep the active slot and focus indicators on individual controls. Review every new theme, primary, and final under the puzzle quality standard. Record the words, weakest clue, competing final, reuse decisions, and why the published dates changed. Preserve per-date save invalidation and overall statistics.
 
-Revise the editorial standard and the manual batch review, add repeatable form checks to candidate validation, and review the published November 29–December 14 schedule under the new standard. Record examples and decisions before publication. Preserve published rows, puzzle identity, and player saves.
+Validate the corrected subset as new candidates, run the full schedule validator and Python suite, check JS syntax and Git whitespace, compare the surrounding schedule against HEAD, and exercise all 16 dated puzzles and focus styling in Chromium and WebKit. Check the live release after publishing.
 
-Remove visible active-row labels, solved narration, and final-letter counts. Use the board for solve, collection, selection, and retry feedback. Preserve accessible feedback, hard mode, automatic checking, and deliberate slot selection. Support skipping a row, coming back to its next blank, and filling slots from the middle on touch or keyboard.
+## Local acceptance evidence
 
-## Verify
-
-Run the schedule validator, Python test discovery, JavaScript syntax checks, and `git diff --check`. Exercise touch and keyboard input in Chromium and WebKit, including a skipped row, an alternate word, reduced motion, final unlock, and reload. Compare row and tile positions across selection and validation. Review the final diff and Git status.
-
-## Acceptance
-
-All 111 tests passed. The schedule validator returned zero structural errors and warnings for 74 published entries. The separate editorial review held the November 29 puzzle and all 15 remaining dates. JavaScript syntax and diff whitespace checks passed. The release diff contains no published puzzle or save-format changes.
-
-Chromium and WebKit passed at 320×568, 375×667, 390×844, 430×932, 667×375, and 1024×768. At 375px both engines exercised solving the second shipping row first, checking the circled letter, reloading, and finishing the partially filled first row. Hard mode retained its row order. A test exposed a three-pixel jump on the first collected letter. A fixed line height for the final prompt eliminated the shift. Physical handset testing is still open.
-
-Emaad approved publishing the board and editorial changes with the scheduled answers intact.
+- The unmodified board drew a two-pixel solid ring on the first typed character in Chromium and WebKit. On the corrected board the computed outline style was `none` while the board held focus. Tab moved to a button with a solid focus ring. Both engines completed all 16 dated games through keyboard entry at 414 × 896.
+- Chromium at 1280 × 900 and WebKit at 375 × 667 loaded a real November 29 save made with the previous release after entering WE. Each showed the correction notice once, retained another date's save and the global statistics, and restored a new partial Stone Carving game after reload with a visible active slot.
+- `scripts/validate_puzzles.py` reported 74 entries, zero errors and eight approved primary-word reuse warnings. The 16 corrected entries passed together in candidate mode with zero diagnostics. All 96 answers in the batch are distinct. The [editorial record](puzzle-batches/QC-corrections-2026-11-29-to-2026-12-14.md) includes the historical reuse decisions.
+- `python -m unittest discover -s scripts -p 'test_*.py'` passed all 112 tests. `node --check main.js`, `node --check puzzles.js` and `git diff --check` passed. A line comparison against `2f5e9e0` found exactly 16 changed puzzle rows. All 58 other entries, the date order, and the publishing range were preserved.

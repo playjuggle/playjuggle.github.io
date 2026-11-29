@@ -13,7 +13,7 @@ This file records only durable, material implementation decisions that future wo
 
 ### Puzzle-save compatibility via content fingerprint (accepted 2026-09-15)
 
-**Decision:** Per-date saved game state (`juggle_puzzle_<date>` in `localStorage`) is validated against the active puzzle's content before being trusted. `saveState()` writes a deterministic `puzzleFingerprint` (derived from theme, per-word answer/scramble/marker indices, final word, and final-slot order) alongside existing fields. `loadState()` clears and restarts only the active date's save if a stored fingerprint mismatches, or if a fingerprint-less legacy save falls on one of the 12 dates the 2026-09-15 historical archive remediation is known to have changed (`LEGACY_INCOMPATIBLE_DATES` in `main.js`); every other legacy save loads normally and is upgraded in place.
+**Decision.** Per-date saved game state (`juggle_puzzle_<date>` in `localStorage`) is validated against the active puzzle's content. `saveState()` writes a deterministic `puzzleFingerprint` derived from the theme, word answers, scrambles, marker indices, final word and final-slot order. A mismatch resets only that date. For saves missing the fingerprint, `LEGACY_INCOMPATIBLE_DATES` in `main.js` lists the 12 historical archive repairs and the 16 November 29 through December 14 editorial replacements. Other legacy saves load and upgrade in place.
 
 **Why it matters:** Prevents future puzzle-content edits from silently overlaying stale guesses/answers/marker positions onto new content, which previously had no cross-check at all (see `HISTORICAL_PUZZLE_REMEDIATION_PLAN.md` §2/§8).
 
